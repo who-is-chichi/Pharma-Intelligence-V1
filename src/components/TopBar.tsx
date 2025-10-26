@@ -20,9 +20,10 @@ interface TopBarProps {
   onViewChange?: (view: string) => void;
   isMobile?: boolean;
   onMobileMenuToggle?: () => void;
+  onLogout?: () => void;
 }
 
-export function TopBar({ currentView, onViewChange, isMobile, onMobileMenuToggle }: TopBarProps = {}) {
+export function TopBar({ currentView, onViewChange, isMobile, onMobileMenuToggle, onLogout }: TopBarProps = {}) {
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [dateRange, setDateRange] = useState("30");
@@ -51,7 +52,10 @@ export function TopBar({ currentView, onViewChange, isMobile, onMobileMenuToggle
   );
 
   return (
-    <div className="h-14 sm:h-16 bg-card/80 backdrop-blur-xl border-b border-border/50 px-2 sm:px-3 md:px-6 flex items-center justify-between sticky top-0 z-50">
+    <div 
+      className="h-14 sm:h-16 bg-card/95 backdrop-blur-xl border-b border-border/50 px-2 sm:px-3 md:px-6 flex items-center justify-between sticky top-0 z-50" 
+      style={{ boxShadow: '0 4px 12px rgba(0, 0, 0, 0.3)' }}
+    >
       {/* Mobile Menu Button */}
       {isMobile && (
         <Button 
@@ -70,7 +74,7 @@ export function TopBar({ currentView, onViewChange, isMobile, onMobileMenuToggle
           <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground group-hover:text-primary transition-colors" />
           <Input
             placeholder="Search signals, dossiers, or ask a question..."
-            className="pl-9 pr-20 bg-input border-border/50 hover:border-primary/50 focus:border-primary transition-all shadow-sm"
+            className="pl-9 pr-20 bg-input border-border/50 hover:border-[#0072B1]/50 focus:border-[#0072B1] transition-all shadow-sm"
             onClick={() => setSearchOpen(true)}
             readOnly
           />
@@ -188,7 +192,9 @@ export function TopBar({ currentView, onViewChange, isMobile, onMobileMenuToggle
             <DropdownMenuItem onClick={() => onViewChange?.("team-settings")}>Team Settings</DropdownMenuItem>
             <DropdownMenuItem onClick={() => onViewChange?.("billing")}>Billing</DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem>Log out</DropdownMenuItem>
+            <DropdownMenuItem onClick={onLogout} className="text-red-400 focus:text-red-400 focus:bg-red-500/10">
+              Log out
+            </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
       </div>

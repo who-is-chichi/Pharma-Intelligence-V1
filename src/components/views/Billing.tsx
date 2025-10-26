@@ -40,9 +40,9 @@ export function Billing() {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="p-2 sm:p-3 md:p-6 border-b border-border/50 flex-shrink-0 bg-background/50 backdrop-blur-sm">
-        <h1 className="text-gradient">Billing & Usage</h1>
-        <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+      <div className="p-4 md:p-6 border-b border-border/50 flex-shrink-0 bg-background-elevated" style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)' }}>
+        <h2 className="text-xl font-semibold text-gradient">Billing & Usage</h2>
+        <p className="text-sm text-muted-foreground mt-1">
           Manage subscription, payment methods, and view usage
         </p>
       </div>

@@ -1,6 +1,8 @@
 import { useState, useEffect } from "react";
 import { AppSidebar } from "./components/AppSidebar";
 import { TopBar } from "./components/TopBar";
+import { Auth } from "./components/views/Auth";
+import { DashboardExecutive } from "./components/views/DashboardExecutive";
 import { SignalsFeed } from "./components/views/SignalsFeed";
 import { Copilot } from "./components/views/Copilot";
 import { ScenarioLab } from "./components/views/ScenarioLab";
@@ -15,7 +17,8 @@ import { Toaster } from "./components/ui/sonner";
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "./components/ui/sheet";
 
 export default function App() {
-  const [currentView, setCurrentView] = useState("home");
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [currentView, setCurrentView] = useState("dashboard");
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
 
@@ -34,8 +37,19 @@ export default function App() {
     setIsMobileMenuOpen(false);
   };
 
+  const handleAuthSuccess = () => {
+    setIsAuthenticated(true);
+  };
+
+  const handleLogout = () => {
+    setIsAuthenticated(false);
+    setCurrentView("dashboard");
+  };
+
   const renderView = () => {
     switch (currentView) {
+      case "dashboard":
+        return <DashboardExecutive />;
       case "home":
         return <SignalsFeed />;
       case "copilot":
@@ -57,9 +71,19 @@ export default function App() {
       case "billing":
         return <Billing />;
       default:
-        return <SignalsFeed />;
+        return <DashboardExecutive />;
     }
   };
+
+  // Show Auth screen if not authenticated
+  if (!isAuthenticated) {
+    return (
+      <div className="dark min-h-screen bg-background text-foreground">
+        <Auth onAuthSuccess={handleAuthSuccess} />
+        <Toaster />
+      </div>
+    );
+  }
 
   return (
     <div className="dark min-h-screen bg-background text-foreground">
@@ -88,6 +112,7 @@ export default function App() {
             onViewChange={handleViewChange}
             isMobile={isMobile}
             onMobileMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            onLogout={handleLogout}
           />
 
           {/* View Content */}

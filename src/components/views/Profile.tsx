@@ -31,63 +31,63 @@ export function Profile() {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="p-2 sm:p-3 md:p-6 border-b border-border/50 flex-shrink-0 bg-background/50 backdrop-blur-sm">
-        <h1 className="text-gradient">Profile</h1>
-        <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+      <div className="p-4 md:p-6 border-b border-border/50 flex-shrink-0 bg-background-elevated" style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)' }}>
+        <h2 className="text-xl font-semibold text-gradient">Profile</h2>
+        <p className="text-sm text-muted-foreground mt-1">
           Manage your personal information and preferences
         </p>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-2 sm:p-3 md:p-6 bg-gradient-to-b from-background via-background to-muted/20">
+      <div className="flex-1 overflow-y-auto p-4 md:p-6 bg-gradient-to-b from-background via-background to-background-section/30">
         <div className="max-w-4xl">
-          <Tabs defaultValue="general" className="space-y-3 sm:space-y-4 md:space-y-6">
-            <TabsList className="bg-card/50 backdrop-blur-sm border border-border/50 grid grid-cols-2 sm:grid-cols-4 w-full">
-              <TabsTrigger value="general" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary data-[state=active]:to-purple-600 data-[state=active]:text-white text-[10px] sm:text-xs md:text-sm">
+          <Tabs defaultValue="general" className="space-y-6">
+            <TabsList className="bg-glass border border-border/50 grid grid-cols-2 sm:grid-cols-4 w-full">
+              <TabsTrigger value="general" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#0072B1] data-[state=active]:to-[#00BFA5] data-[state=active]:text-white font-medium">
                 General
               </TabsTrigger>
-              <TabsTrigger value="notifications" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary data-[state=active]:to-purple-600 data-[state=active]:text-white text-[10px] sm:text-xs md:text-sm">
+              <TabsTrigger value="notifications" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#0072B1] data-[state=active]:to-[#00BFA5] data-[state=active]:text-white font-medium">
                 Notifications
               </TabsTrigger>
-              <TabsTrigger value="security" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary data-[state=active]:to-purple-600 data-[state=active]:text-white text-[10px] sm:text-xs md:text-sm">
+              <TabsTrigger value="security" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#0072B1] data-[state=active]:to-[#00BFA5] data-[state=active]:text-white font-medium">
                 Security
               </TabsTrigger>
-              <TabsTrigger value="activity" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary data-[state=active]:to-purple-600 data-[state=active]:text-white text-[10px] sm:text-xs md:text-sm">
+              <TabsTrigger value="activity" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#0072B1] data-[state=active]:to-[#00BFA5] data-[state=active]:text-white font-medium">
                 Activity
               </TabsTrigger>
             </TabsList>
 
             {/* General Tab */}
-            <TabsContent value="general" className="space-y-3 sm:space-y-4 md:space-y-6">
-              <Card className="p-3 sm:p-4 md:p-6 bg-card/50 backdrop-blur-sm border-border/50">
-                <div className="flex flex-col sm:flex-row items-center gap-3 sm:gap-4 md:gap-6">
-                  <Avatar className="h-16 w-16 sm:h-20 sm:w-20 md:h-24 md:w-24 ring-4 ring-primary/20">
-                    <AvatarFallback className="bg-gradient-to-br from-primary to-purple-600 text-primary-foreground text-lg sm:text-xl md:text-2xl">
+            <TabsContent value="general" className="space-y-6">
+              <Card className="p-6 border border-border/50" style={{ boxShadow: '0 4px 8px -2px rgba(0, 0, 0, 0.4)' }}>
+                <div className="flex flex-col sm:flex-row items-center gap-6">
+                  <Avatar className="h-24 w-24 ring-4 ring-[#0072B1]/20">
+                    <AvatarFallback className="bg-gradient-to-br from-[#0072B1] to-[#00BFA5] text-primary-foreground text-2xl font-semibold">
                       JD
                     </AvatarFallback>
                   </Avatar>
-                  <div className="flex-1 space-y-2 sm:space-y-3 md:space-y-4 text-center sm:text-left">
+                  <div className="flex-1 space-y-4 text-center sm:text-left">
                     <div>
-                      <h3 className="text-base sm:text-lg">Profile Photo</h3>
-                      <p className="text-xs sm:text-sm text-muted-foreground">Update your profile picture</p>
+                      <h3 className="font-semibold">Profile Photo</h3>
+                      <p className="text-sm text-muted-foreground font-medium">Update your profile picture</p>
                     </div>
                     <div className="flex gap-2 justify-center sm:justify-start">
-                      <Button size="sm" variant="outline" className="text-xs">Upload New</Button>
-                      <Button size="sm" variant="ghost" className="text-xs">Remove</Button>
+                      <Button size="sm" variant="outline" className="font-medium hover:border-[#0072B1]/50">Upload New</Button>
+                      <Button size="sm" variant="ghost" className="font-medium hover:bg-[#E53935]/10 hover:text-[#EF5350]">Remove</Button>
                     </div>
                   </div>
                 </div>
               </Card>
 
-              <Card className="p-4 md:p-6 bg-card/50 backdrop-blur-sm border-border/50 space-y-6">
+              <Card className="p-6 border border-border/50 space-y-6" style={{ boxShadow: '0 4px 8px -2px rgba(0, 0, 0, 0.4)' }}>
                 <div>
-                  <h3 className="text-lg mb-4">Personal Information</h3>
+                  <h3 className="font-semibold mb-4">Personal Information</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="firstName" className="flex items-center gap-2">
+                      <Label htmlFor="firstName" className="flex items-center gap-2 font-semibold">
                         <User className="h-4 w-4 text-muted-foreground" />
                         First Name
                       </Label>
-                      <Input id="firstName" defaultValue="John" />
+                      <Input id="firstName" defaultValue="John" className="font-medium" />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="lastName" className="flex items-center gap-2">
@@ -116,7 +116,7 @@ export function Profile() {
                 <Separator />
 
                 <div>
-                  <h3 className="text-lg mb-4">Work Information</h3>
+                  <h3 className="font-semibold mb-4">Work Information</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     <div className="space-y-2">
                       <Label htmlFor="title" className="flex items-center gap-2">
@@ -150,7 +150,7 @@ export function Profile() {
                 </div>
 
                 <div className="flex justify-end">
-                  <Button onClick={handleSaveProfile} className="bg-gradient-to-r from-primary to-purple-600 hover:opacity-90">
+                  <Button onClick={handleSaveProfile} className="bg-gradient-to-r from-[#0072B1] to-[#00BFA5] font-medium" style={{ boxShadow: '0 4px 12px rgba(0, 114, 177, 0.3)' }}>
                     Save Changes
                   </Button>
                 </div>
@@ -159,9 +159,9 @@ export function Profile() {
 
             {/* Notifications Tab */}
             <TabsContent value="notifications" className="space-y-6">
-              <Card className="p-4 md:p-6 bg-card/50 backdrop-blur-sm border-border/50 space-y-6">
+              <Card className="p-6 border border-border/50 space-y-6" style={{ boxShadow: '0 4px 8px -2px rgba(0, 0, 0, 0.4)' }}>
                 <div>
-                  <h3 className="text-lg mb-2">Email Notifications</h3>
+                  <h3 className="font-semibold mb-2">Email Notifications</h3>
                   <p className="text-sm text-muted-foreground mb-4">
                     Receive notifications via email
                   </p>

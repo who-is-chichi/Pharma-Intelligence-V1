@@ -87,51 +87,51 @@ export function ScenarioLab() {
   return (
     <div className="flex flex-col lg:flex-row h-full">
       {/* Controls */}
-      <div className="lg:w-80 border-b lg:border-b-0 lg:border-r border-border/50 bg-glass overflow-y-auto">
-        <div className="p-2 sm:p-3 md:p-6 space-y-3 sm:space-y-4 md:space-y-6">
-            <div className="pb-3 sm:pb-4 border-b border-border/50">
-              <h2 className="text-gradient">Scenario Controls</h2>
-              <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+      <div className="lg:w-80 border-b lg:border-b-0 lg:border-r border-border/50 bg-background-section/30 overflow-y-auto">
+        <div className="p-4 md:p-6 space-y-6">
+            <div className="pb-4 border-b border-border/50">
+              <h2 className="text-xl font-semibold text-gradient">Scenario Controls</h2>
+              <p className="text-sm text-muted-foreground mt-1">
                 Adjust parameters to model impact
               </p>
             </div>
 
             {/* Save/Load */}
-            <div className="flex gap-1.5 sm:gap-2">
+            <div className="flex gap-2">
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm" className="flex-1">
-                    <Save className="h-3 w-3 mr-1" />
+                  <Button variant="outline" size="sm" className="flex-1 font-medium hover:border-[#0072B1]/50">
+                    <Save className="h-3.5 w-3.5 mr-2" />
                     Save
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent>
-                  <DropdownMenuItem>Save as new scenario</DropdownMenuItem>
-                  <DropdownMenuItem>Overwrite current</DropdownMenuItem>
+                <DropdownMenuContent className="bg-glass">
+                  <DropdownMenuItem className="font-medium">Save as new scenario</DropdownMenuItem>
+                  <DropdownMenuItem className="font-medium">Overwrite current</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
-                  <Button variant="outline" size="sm" className="flex-1">
+                  <Button variant="outline" size="sm" className="flex-1 font-medium hover:border-[#0072B1]/50">
                     Load
-                    <ChevronDown className="h-3 w-3 ml-1" />
+                    <ChevronDown className="h-3.5 w-3.5 ml-2" />
                   </Button>
                 </DropdownMenuTrigger>
-                <DropdownMenuContent>
-                  <DropdownMenuItem>Baseline 2026</DropdownMenuItem>
-                  <DropdownMenuItem>Competitor Launch</DropdownMenuItem>
-                  <DropdownMenuItem>Pricing Pressure</DropdownMenuItem>
+                <DropdownMenuContent className="bg-glass">
+                  <DropdownMenuItem className="font-medium">Baseline 2026</DropdownMenuItem>
+                  <DropdownMenuItem className="font-medium">Competitor Launch</DropdownMenuItem>
+                  <DropdownMenuItem className="font-medium">Pricing Pressure</DropdownMenuItem>
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
 
-            <Card className="p-3 sm:p-4 md:p-5 space-y-3 sm:space-y-4 md:space-y-5 card-elevated">
+            <Card className="p-5 space-y-5 border border-border/50" style={{ boxShadow: '0 4px 8px -2px rgba(0, 0, 0, 0.4)' }}>
               {/* Price Change */}
-              <div className="space-y-2 sm:space-y-3">
+              <div className="space-y-3">
                 <div>
-                  <Label className="text-xs sm:text-sm">Price Change</Label>
-                  <div className="text-xs text-muted-foreground tabular-nums">
-                    Current: <span className={priceChange[0] > 0 ? "text-emerald-400" : priceChange[0] < 0 ? "text-red-400" : ""}>{priceChange[0] > 0 ? "+" : ""}{priceChange[0]}%</span>
+                  <Label className="text-sm font-semibold">Price Change</Label>
+                  <div className="text-sm text-muted-foreground tabular-nums font-medium mt-1">
+                    Current: <span className={priceChange[0] > 0 ? "text-[#66BB6A]" : priceChange[0] < 0 ? "text-[#EF5350]" : ""}>{priceChange[0] > 0 ? "+" : ""}{priceChange[0]}%</span>
                   </div>
                 </div>
                 <Slider
@@ -145,10 +145,10 @@ export function ScenarioLab() {
               </div>
 
               {/* Launch Delay */}
-              <div className="space-y-2 sm:space-y-3">
+              <div className="space-y-3">
                 <div>
-                  <Label className="text-xs sm:text-sm">Competitor Launch Shift</Label>
-                  <div className="text-xs text-muted-foreground">
+                  <Label className="text-sm font-semibold">Competitor Launch Shift</Label>
+                  <div className="text-sm text-muted-foreground font-medium mt-1">
                     {launchDelay[0] === 0
                       ? "On schedule"
                       : `${launchDelay[0] > 0 ? "+" : ""}${launchDelay[0]} months`}
@@ -166,8 +166,8 @@ export function ScenarioLab() {
               {/* Label Expansion */}
               <div className="flex items-center justify-between">
                 <div>
-                  <Label className="text-xs sm:text-sm">Label Expansion</Label>
-                  <div className="text-xs text-muted-foreground">
+                  <Label className="text-sm font-semibold">Label Expansion</Label>
+                  <div className="text-sm text-muted-foreground font-medium mt-0.5">
                     Include 2L indication
                   </div>
                 </div>
@@ -175,10 +175,10 @@ export function ScenarioLab() {
               </div>
 
               {/* Coverage Tier */}
-              <div className="space-y-2 sm:space-y-3">
+              <div className="space-y-3">
                 <div>
-                  <Label className="text-xs sm:text-sm">Coverage Tier Change</Label>
-                  <div className="text-xs text-muted-foreground">
+                  <Label className="text-sm font-semibold">Coverage Tier Change</Label>
+                  <div className="text-sm text-muted-foreground font-medium mt-1">
                     Tier {2 + coverageChange[0]}
                   </div>
                 </div>
@@ -192,33 +192,33 @@ export function ScenarioLab() {
               </div>
             </Card>
 
-            <Button variant="outline" className="w-full transition-all hover:shadow-md hover:border-primary/50 text-xs sm:text-sm" onClick={handleReset}>
-              <RotateCcw className="h-3.5 w-3.5 sm:h-4 sm:w-4 mr-2" />
+            <Button variant="outline" className="w-full transition-all hover:shadow-md hover:border-[#0072B1]/50 font-medium" onClick={handleReset}>
+              <RotateCcw className="h-4 w-4 mr-2" />
               Reset to Baseline
             </Button>
 
             {/* Assumptions */}
-            <Card className="p-3 sm:p-4 md:p-5 card-elevated">
-              <div className="text-xs sm:text-sm mb-2 sm:mb-3 flex items-center gap-2">
-                <div className="h-1.5 w-1.5 rounded-full bg-blue-500" />
+            <Card className="p-5 border border-border/50" style={{ boxShadow: '0 4px 8px -2px rgba(0, 0, 0, 0.4)' }}>
+              <div className="text-sm font-semibold mb-3 flex items-center gap-2">
+                <div className="h-2 w-2 rounded-full bg-[#0072B1]" />
                 <span>Key Assumptions</span>
               </div>
-              <div className="space-y-1.5 sm:space-y-2 md:space-y-2.5 text-[10px] sm:text-xs text-muted-foreground">
-                <div className="flex items-center gap-1.5 sm:gap-2">
+              <div className="space-y-2.5 text-xs text-muted-foreground">
+                <div className="flex items-center gap-2">
                   <div className="h-1 w-1 rounded-full bg-muted-foreground/50 flex-shrink-0" />
-                  <span className="break-words">Market growth: <span className="text-foreground tabular-nums">5% CAGR</span></span>
+                  <span>Market growth: <span className="text-foreground tabular-nums font-medium">5% CAGR</span></span>
                 </div>
-                <div className="flex items-center gap-1.5 sm:gap-2">
+                <div className="flex items-center gap-2">
                   <div className="h-1 w-1 rounded-full bg-muted-foreground/50 flex-shrink-0" />
-                  <span className="break-words">Price elasticity: <span className="text-foreground tabular-nums">-0.8</span></span>
+                  <span>Price elasticity: <span className="text-foreground tabular-nums font-medium">-0.8</span></span>
                 </div>
-                <div className="flex items-center gap-1.5 sm:gap-2">
+                <div className="flex items-center gap-2">
                   <div className="h-1 w-1 rounded-full bg-muted-foreground/50 flex-shrink-0" />
-                  <span className="break-words">Patient flow: <span className="text-foreground">stable</span></span>
+                  <span>Patient flow: <span className="text-foreground font-medium">stable</span></span>
                 </div>
-                <div className="flex items-center gap-1.5 sm:gap-2">
+                <div className="flex items-center gap-2">
                   <div className="h-1 w-1 rounded-full bg-muted-foreground/50 flex-shrink-0" />
-                  <span className="break-words">Competitive response: <span className="text-foreground">moderate</span></span>
+                  <span>Competitive response: <span className="text-foreground font-medium">moderate</span></span>
                 </div>
               </div>
             </Card>
@@ -227,23 +227,23 @@ export function ScenarioLab() {
 
       {/* Results */}
       <div className="flex-1 flex flex-col min-w-0">
-        <div className="p-2 sm:p-3 md:p-6 border-b border-border/50 flex-shrink-0 bg-background/50 backdrop-blur-sm">
-          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-3">
+        <div className="p-4 md:p-6 border-b border-border/50 flex-shrink-0 bg-background-elevated" style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)' }}>
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
             <div>
-              <h1 className="text-gradient">Scenario Results</h1>
-              <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+              <h2 className="text-xl font-semibold text-gradient">Scenario Results</h2>
+              <p className="text-sm text-muted-foreground mt-1">
                 12-month impact projection
               </p>
             </div>
-            <Button size="sm" className="bg-gradient-to-r from-primary to-purple-600 hover:shadow-lg transition-all w-full sm:w-auto text-xs sm:text-sm">
-              <Download className="h-3 w-3 sm:h-4 sm:w-4 mr-1.5 sm:mr-2" />
+            <Button size="sm" className="bg-gradient-to-r from-[#0072B1] to-[#00BFA5] hover:shadow-lg transition-all w-full sm:w-auto font-medium" style={{ boxShadow: '0 4px 12px rgba(0, 114, 177, 0.3)' }}>
+              <Download className="h-4 w-4 mr-2" />
               Export to PPT
             </Button>
           </div>
         </div>
 
-        <div className="flex-1 overflow-y-auto bg-gradient-to-b from-background via-background to-muted/20">
-          <div className="p-2 sm:p-3 md:p-6 space-y-3 sm:space-y-4 md:space-y-6">
+        <div className="flex-1 overflow-y-auto bg-gradient-to-b from-background via-background to-background-section/30">
+          <div className="p-4 md:p-6 space-y-6">
             {/* KPI Tiles */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
               <KPITile

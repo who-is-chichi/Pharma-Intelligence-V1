@@ -150,10 +150,10 @@ export function Alerts() {
 
   const getSeverityBadge = (severity: string) => {
     const configs = {
-      critical: { label: "Critical", className: "bg-red-500/10 text-red-400 border-red-500/30 shadow-[0_0_10px_rgba(239,68,68,0.1)]" },
-      high: { label: "High", className: "bg-amber-500/10 text-amber-400 border-amber-500/30 shadow-[0_0_10px_rgba(245,158,11,0.1)]" },
-      medium: { label: "Medium", className: "bg-blue-500/10 text-blue-400 border-blue-500/30 shadow-[0_0_10px_rgba(59,130,246,0.1)]" },
-      low: { label: "Low", className: "bg-muted text-muted-foreground border-border" },
+      critical: { label: "Critical", className: "bg-[#E53935]/10 text-[#EF5350] border-[#E53935]/30 shadow-[0_0_10px_rgba(229,57,53,0.2)] font-medium" },
+      high: { label: "High", className: "bg-[#FB8C00]/10 text-[#FFA726] border-[#FB8C00]/30 shadow-[0_0_10px_rgba(251,140,0,0.2)] font-medium" },
+      medium: { label: "Medium", className: "bg-[#0072B1]/10 text-[#0072B1] border-[#0072B1]/30 shadow-[0_0_10px_rgba(0,114,177,0.2)] font-medium" },
+      low: { label: "Low", className: "bg-muted text-muted-foreground border-border font-medium" },
     };
     const config = configs[severity as keyof typeof configs];
     return <Badge className={`${config.className} border`}>{config.label}</Badge>;
@@ -161,15 +161,15 @@ export function Alerts() {
 
   const getStatusBadge = (status: string) => {
     const configs = {
-      open: { label: "Open", icon: AlertCircle, className: "bg-red-500/10 text-red-400 border-red-500/30" },
-      in_progress: { label: "In Progress", icon: Clock, className: "bg-blue-500/10 text-blue-400 border-blue-500/30" },
-      completed: { label: "Completed", icon: CheckCircle, className: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30" },
+      open: { label: "Open", icon: AlertCircle, className: "bg-[#E53935]/10 text-[#EF5350] border-[#E53935]/30 font-medium" },
+      in_progress: { label: "In Progress", icon: Clock, className: "bg-[#FB8C00]/10 text-[#FFA726] border-[#FB8C00]/30 font-medium" },
+      completed: { label: "Completed", icon: CheckCircle, className: "bg-[#43A047]/10 text-[#66BB6A] border-[#43A047]/30 font-medium" },
     };
     const config = configs[status as keyof typeof configs];
     const Icon = config.icon;
     return (
       <Badge variant="outline" className={config.className}>
-        <Icon className="h-3 w-3 mr-1" />
+        <Icon className="h-3.5 w-3.5 mr-1" />
         {config.label}
       </Badge>
     );
@@ -177,35 +177,35 @@ export function Alerts() {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="p-2 sm:p-3 md:p-6 border-b border-border/50 flex-shrink-0 bg-background/50 backdrop-blur-sm">
-        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-2 sm:gap-3">
+      <div className="p-4 md:p-6 border-b border-border/50 flex-shrink-0 bg-background-elevated" style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)' }}>
+        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
           <div>
-            <h1 className="text-gradient">Alerts & Tasks</h1>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+            <h2 className="text-xl font-semibold text-gradient">Alerts & Tasks</h2>
+            <p className="text-sm text-muted-foreground mt-1">
               Manage action items and escalations
             </p>
           </div>
-          <div className="flex gap-1.5 sm:gap-2 flex-wrap">
+          <div className="flex gap-2 flex-wrap">
             {activeFiltersCount > 0 && (
               <Button 
                 variant="ghost" 
                 size="sm" 
                 onClick={clearFilters}
-                className="text-muted-foreground hover:text-foreground text-xs sm:text-sm px-2 sm:px-3"
+                className="text-muted-foreground hover:text-foreground font-medium"
               >
-                <X className="h-3 w-3 mr-1" />
+                <X className="h-3.5 w-3.5 mr-1" />
                 Clear ({activeFiltersCount})
               </Button>
             )}
             
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="transition-all hover:shadow-md hover:border-primary/50 text-xs sm:text-sm px-2 sm:px-3">
-                  <Filter className="h-3.5 w-3.5 sm:h-4 sm:w-4 sm:mr-2" />
+                <Button variant="outline" size="sm" className="transition-all hover:shadow-md hover:border-[#0072B1]/50 font-medium">
+                  <Filter className="h-4 w-4 sm:mr-2" />
                   <span className="hidden sm:inline">Filter</span> {activeFiltersCount > 0 && `(${activeFiltersCount})`}
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56">
+              <DropdownMenuContent align="end" className="w-56 bg-glass">
                 <DropdownMenuLabel>Severity</DropdownMenuLabel>
                 <DropdownMenuCheckboxItem
                   checked={severityFilter.includes("critical")}
@@ -215,7 +215,7 @@ export function Alerts() {
                     )
                   }
                 >
-                  <span className="text-red-400">● Critical</span>
+                  <span className="text-[#EF5350] font-medium">● Critical</span>
                 </DropdownMenuCheckboxItem>
                 <DropdownMenuCheckboxItem
                   checked={severityFilter.includes("high")}
@@ -225,7 +225,7 @@ export function Alerts() {
                     )
                   }
                 >
-                  <span className="text-amber-400">● High</span>
+                  <span className="text-[#FFA726] font-medium">● High</span>
                 </DropdownMenuCheckboxItem>
                 <DropdownMenuCheckboxItem
                   checked={severityFilter.includes("medium")}
@@ -235,7 +235,7 @@ export function Alerts() {
                     )
                   }
                 >
-                  <span className="text-blue-400">● Medium</span>
+                  <span className="text-[#0072B1] font-medium">● Medium</span>
                 </DropdownMenuCheckboxItem>
                 <DropdownMenuCheckboxItem
                   checked={severityFilter.includes("low")}
@@ -283,59 +283,63 @@ export function Alerts() {
               </DropdownMenuContent>
             </DropdownMenu>
             
-            <Button size="sm" className="bg-gradient-to-r from-primary to-purple-600 hover:shadow-lg transition-all text-xs sm:text-sm px-2 sm:px-4 whitespace-nowrap">
+            <Button size="sm" className="bg-gradient-to-r from-[#0072B1] to-[#00BFA5] hover:shadow-lg transition-all font-medium whitespace-nowrap" style={{ boxShadow: '0 4px 12px rgba(0, 114, 177, 0.3)' }}>
               Create Alert
             </Button>
           </div>
         </div>
 
         {/* Summary Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-2 sm:gap-3 md:gap-4 mt-3 sm:mt-4 md:mt-6">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mt-6">
           {[
             { 
               label: "Critical", 
               count: alertList.filter(a => a.severity === "critical" && a.status !== "completed").length, 
-              color: "text-red-400", 
-              bg: "bg-red-500/10", 
-              border: "border-red-500/30" 
+              color: "text-[#EF5350]", 
+              bg: "bg-[#E53935]/10", 
+              border: "border-[#E53935]/30" 
             },
             { 
               label: "High", 
               count: alertList.filter(a => a.severity === "high" && a.status !== "completed").length, 
-              color: "text-amber-400", 
-              bg: "bg-amber-500/10", 
-              border: "border-amber-500/30" 
+              color: "text-[#FFA726]", 
+              bg: "bg-[#FB8C00]/10", 
+              border: "border-[#FB8C00]/30" 
             },
             { 
               label: "Open", 
               count: alertList.filter(a => a.status === "open").length, 
-              color: "text-red-400", 
-              bg: "bg-red-500/10", 
-              border: "border-red-500/30" 
+              color: "text-[#EF5350]", 
+              bg: "bg-[#E53935]/10", 
+              border: "border-[#E53935]/30" 
             },
             { 
               label: "In Progress", 
               count: alertList.filter(a => a.status === "in_progress").length, 
-              color: "text-blue-400", 
-              bg: "bg-blue-500/10", 
-              border: "border-blue-500/30" 
+              color: "text-[#FFA726]", 
+              bg: "bg-[#FB8C00]/10", 
+              border: "border-[#FB8C00]/30" 
             },
           ].map((stat, idx) => (
             <div 
               key={stat.label} 
-              className={`p-2 sm:p-3 md:p-4 ${stat.bg} border ${stat.border} rounded-lg transition-all hover:scale-105 cursor-pointer animate-in fade-in slide-in-from-bottom-4`}
-              style={{ animationDelay: `${idx * 50}ms`, animationFillMode: 'backwards' }}
+              className={`p-4 ${stat.bg} border ${stat.border} rounded-lg transition-all hover:scale-105 cursor-pointer animate-in fade-in slide-in-from-bottom-4`}
+              style={{ 
+                animationDelay: `${idx * 50}ms`, 
+                animationFillMode: 'backwards',
+                boxShadow: '0 2px 4px rgba(0, 0, 0, 0.3)'
+              }}
             >
-              <div className="text-xs sm:text-sm text-muted-foreground tracking-wide uppercase truncate">{stat.label}</div>
-              <div className={`text-xl sm:text-2xl md:text-3xl tabular-nums ${stat.color} mt-0.5 sm:mt-1`}>{stat.count}</div>
+              <div className="text-sm font-semibold text-muted-foreground tracking-wide uppercase">{stat.label}</div>
+              <div className={`text-3xl tabular-nums ${stat.color} mt-1`}>{stat.count}</div>
             </div>
           ))}
         </div>
       </div>
 
-      <div className="flex-1 overflow-y-auto bg-gradient-to-b from-background via-background to-muted/20">
-        <div className="p-2 sm:p-3 md:p-6">
-          <div className="bg-card/50 backdrop-blur-sm border border-border/50 rounded-lg overflow-hidden">
+      <div className="flex-1 overflow-y-auto bg-gradient-to-b from-background via-background to-background-section/30">
+        <div className="p-4 md:p-6">
+          <div className="bg-glass border border-border/50 rounded-lg overflow-hidden" style={{ boxShadow: '0 4px 8px -2px rgba(0, 0, 0, 0.4)' }}>
             <div className="overflow-x-auto">
               <Table>
               <TableHeader>

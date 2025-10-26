@@ -1,5 +1,7 @@
 import { useState, useMemo } from "react";
 import { InsightCard } from "../InsightCard";
+import { KPIStrip } from "../KPIStrip";
+import { LoadingProgress } from "../LoadingProgress";
 import { Button } from "../ui/button";
 import { Filter, RefreshCw, X } from "lucide-react";
 import { ScrollArea } from "../ui/scroll-area";
@@ -170,11 +172,19 @@ export function SignalsFeed() {
 
   return (
     <div className="flex flex-col h-full">
+      {/* Loading Progress */}
+      <LoadingProgress isLoading={isLoading} />
+
+      {/* KPI Strip - Top anchor */}
+      <div className="p-4 md:p-6 border-b border-border/50 bg-background-elevated flex-shrink-0" style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)' }}>
+        <KPIStrip />
+      </div>
+
       {/* Toolbar */}
-      <div className="p-2 sm:p-3 md:p-6 border-b border-border/50 flex flex-col lg:flex-row lg:items-center justify-between gap-2 sm:gap-3 flex-shrink-0 bg-background/50 backdrop-blur-sm">
+      <div className="p-4 md:p-6 border-b border-border/50 flex flex-col lg:flex-row lg:items-center justify-between gap-3 flex-shrink-0 bg-background/50 backdrop-blur-sm">
         <div>
-          <h1 className="text-gradient">Signals Feed</h1>
-          <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+          <h2 className="text-xl font-semibold text-gradient">Signals Feed</h2>
+          <p className="text-sm text-muted-foreground mt-1">
             Market intelligence and competitive signals
           </p>
         </div>
@@ -193,7 +203,7 @@ export function SignalsFeed() {
           
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
-              <Button variant="outline" size="sm" className="transition-all hover:shadow-md hover:border-primary/50 text-xs sm:text-sm px-2 sm:px-3">
+              <Button variant="outline" size="sm" className="transition-all hover:shadow-md hover:border-[#0072B1]/50 text-xs sm:text-sm px-2 sm:px-3 font-medium">
                 <Filter className="h-3.5 w-3.5 sm:h-4 sm:w-4 sm:mr-2" />
                 <span className="hidden sm:inline">Filter</span> {activeFiltersCount > 0 && `(${activeFiltersCount})`}
               </Button>
@@ -277,7 +287,7 @@ export function SignalsFeed() {
             size="sm"
             onClick={handleRefresh}
             disabled={isLoading}
-            className="transition-all hover:shadow-md hover:border-primary/50 text-xs sm:text-sm px-2 sm:px-3"
+            className="transition-all hover:shadow-md hover:border-[#0072B1]/50 text-xs sm:text-sm px-2 sm:px-3 font-medium"
           >
             <RefreshCw className={`h-3.5 w-3.5 sm:h-4 sm:w-4 sm:mr-2 ${isLoading ? "animate-spin" : ""}`} />
             <span className="hidden sm:inline">Refresh</span>
@@ -286,8 +296,8 @@ export function SignalsFeed() {
       </div>
 
       {/* Feed */}
-      <div className="flex-1 overflow-y-auto bg-gradient-to-b from-background via-background to-muted/20">
-        <div className="p-2 sm:p-3 md:p-6 space-y-3 sm:space-y-4 max-w-5xl">
+      <div className="flex-1 overflow-y-auto bg-gradient-to-b from-background via-background to-background-section/30">
+        <div className="p-4 md:p-6 space-y-4 max-w-5xl">
           {filteredSignals.length === 0 ? (
             <div className="text-center py-12">
               <p className="text-muted-foreground">No signals match your filters</p>
@@ -317,13 +327,13 @@ export function SignalsFeed() {
         </div>
       </div>
 
-      {/* Drawer */}
+      {/* Drawer with glass morphism */}
       <Drawer open={!!selectedSignal} onOpenChange={() => setSelectedSignal(null)}>
-        <DrawerContent className="h-[85vh] bg-card/95 backdrop-blur-xl border-t border-border/50">
+        <DrawerContent className="h-[85vh] bg-glass border-t border-border/50">
           <div className="mx-auto w-full max-w-3xl">
             <DrawerHeader className="border-b border-border/50">
-              <DrawerTitle className="text-gradient">Signal Details & Timeline</DrawerTitle>
-              <DrawerDescription>
+              <DrawerTitle className="text-gradient text-xl">Signal Details & Timeline</DrawerTitle>
+              <DrawerDescription className="text-sm">
                 Complete cluster analysis and recommended actions
               </DrawerDescription>
             </DrawerHeader>

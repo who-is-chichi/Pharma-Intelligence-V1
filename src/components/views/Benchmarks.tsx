@@ -2,6 +2,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import { Card } from "../ui/card";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
+import { KPITile } from "../KPITile";
 import { Pin, TrendingUp, TrendingDown } from "lucide-react";
 import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer } from "recharts";
 import { ChartBlock } from "../ChartBlock";
@@ -30,20 +31,44 @@ const shareOfVoiceMetrics = [
 export function Benchmarks() {
   return (
     <div className="flex flex-col h-full">
-      <div className="p-2 sm:p-3 md:p-6 border-b border-border/50 flex-shrink-0 bg-background/50 backdrop-blur-sm">
-        <h1 className="text-gradient">Competitive Benchmarks</h1>
-        <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+      {/* Summary KPIs */}
+      <div className="p-4 md:p-6 border-b border-border/50 bg-background-elevated flex-shrink-0" style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)' }}>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4">
+          <KPITile 
+            title="Market Share Rank"
+            value="#2"
+            trend="neutral"
+            trendValue="vs. Q3"
+          />
+          <KPITile 
+            title="Pipeline Assets"
+            value="8"
+            trend="up"
+            trendValue="+2"
+          />
+          <KPITile 
+            title="Payer Access"
+            value="82%"
+            trend="up"
+            trendValue="+4pts"
+          />
+        </div>
+      </div>
+
+      <div className="p-4 md:p-6 border-b border-border/50 flex-shrink-0 bg-background/50 backdrop-blur-sm">
+        <h2 className="text-xl font-semibold text-gradient">Competitive Benchmarks</h2>
+        <p className="text-sm text-muted-foreground mt-1">
           Track your position vs. competitors across key dimensions
         </p>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-2 sm:p-3 md:p-6 bg-gradient-to-b from-background via-background to-muted/20">
+      <div className="flex-1 overflow-y-auto p-4 md:p-6 bg-gradient-to-b from-background via-background to-background-section/30">
         <Tabs defaultValue="pipeline" className="h-full flex flex-col">
-          <TabsList className="bg-card/50 backdrop-blur-sm border border-border/50 grid grid-cols-2 md:grid-cols-4 h-auto">
-            <TabsTrigger value="pipeline" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary data-[state=active]:to-purple-600 data-[state=active]:text-white text-[10px] sm:text-xs md:text-sm px-2 py-2">Pipeline</TabsTrigger>
-            <TabsTrigger value="access" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary data-[state=active]:to-purple-600 data-[state=active]:text-white text-[10px] sm:text-xs md:text-sm px-2 py-2">Access</TabsTrigger>
-            <TabsTrigger value="sov" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary data-[state=active]:to-purple-600 data-[state=active]:text-white text-[10px] sm:text-xs md:text-sm px-2 py-2">Voice</TabsTrigger>
-            <TabsTrigger value="promo" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary data-[state=active]:to-purple-600 data-[state=active]:text-white text-[10px] sm:text-xs md:text-sm px-2 py-2">Promo</TabsTrigger>
+          <TabsList className="bg-card/50 backdrop-blur-sm border border-border/50 grid grid-cols-2 md:grid-cols-4 h-auto shadow-md">
+            <TabsTrigger value="pipeline" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#0072B1] data-[state=active]:to-[#00BFA5] data-[state=active]:text-white data-[state=active]:shadow-lg text-xs md:text-sm px-2 py-2 font-medium">Pipeline</TabsTrigger>
+            <TabsTrigger value="access" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#0072B1] data-[state=active]:to-[#00BFA5] data-[state=active]:text-white data-[state=active]:shadow-lg text-xs md:text-sm px-2 py-2 font-medium">Access</TabsTrigger>
+            <TabsTrigger value="sov" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#0072B1] data-[state=active]:to-[#00BFA5] data-[state=active]:text-white data-[state=active]:shadow-lg text-xs md:text-sm px-2 py-2 font-medium">Voice</TabsTrigger>
+            <TabsTrigger value="promo" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#0072B1] data-[state=active]:to-[#00BFA5] data-[state=active]:text-white data-[state=active]:shadow-lg text-xs md:text-sm px-2 py-2 font-medium">Promo</TabsTrigger>
           </TabsList>
 
           <div className="flex-1 mt-3 sm:mt-4 md:mt-6">

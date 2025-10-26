@@ -4,46 +4,52 @@ import { Badge } from "./ui/badge";
 interface SourceChipProps {
   domain: string;
   type?: "article" | "document" | "social" | "other";
+  count?: number;
   onClick?: (e?: React.MouseEvent) => void;
 }
 
-export function SourceChip({ domain, type = "other", onClick }: SourceChipProps) {
+export function SourceChip({ domain, type = "other", count, onClick }: SourceChipProps) {
   const getIcon = () => {
     switch (type) {
       case "article":
-        return <Newspaper className="h-2.5 w-2.5 sm:h-3 sm:w-3" />;
+        return <Newspaper className="h-3 w-3" />;
       case "document":
-        return <FileText className="h-2.5 w-2.5 sm:h-3 sm:w-3" />;
+        return <FileText className="h-3 w-3" />;
       case "social":
-        return <Users className="h-2.5 w-2.5 sm:h-3 sm:w-3" />;
+        return <Users className="h-3 w-3" />;
       default:
-        return <ExternalLink className="h-2.5 w-2.5 sm:h-3 sm:w-3" />;
+        return <ExternalLink className="h-3 w-3" />;
     }
   };
 
   const getTypeColor = () => {
     switch (type) {
       case "article":
-        return "border-blue-500/30 bg-blue-500/10 text-blue-400 hover:bg-blue-500/20";
+        return "bg-[#0072B1]/90 text-white border-[#0072B1] hover:bg-[#0072B1] shadow-[0_2px_8px_rgba(0,114,177,0.3)]";
       case "document":
-        return "border-purple-500/30 bg-purple-500/10 text-purple-400 hover:bg-purple-500/20";
+        return "bg-[#8E24AA]/90 text-white border-[#8E24AA] hover:bg-[#8E24AA] shadow-[0_2px_8px_rgba(142,36,170,0.3)]";
       case "social":
-        return "border-pink-500/30 bg-pink-500/10 text-pink-400 hover:bg-pink-500/20";
+        return "bg-[#00BFA5]/90 text-white border-[#00BFA5] hover:bg-[#00BFA5] shadow-[0_2px_8px_rgba(0,191,165,0.3)]";
       default:
-        return "border-gray-500/30 bg-gray-500/10 text-gray-400 hover:bg-gray-500/20";
+        return "bg-slate-600/90 text-white border-slate-600 hover:bg-slate-600 shadow-[0_2px_8px_rgba(71,85,105,0.3)]";
     }
   };
 
   return (
     <Badge
       variant="outline"
-      className={`gap-1 sm:gap-1.5 cursor-pointer transition-all hover:scale-105 border px-1.5 sm:px-2.5 py-0.5 sm:py-1 ${getTypeColor()}`}
+      className={`gap-1.5 cursor-pointer transition-all hover:scale-105 hover:-translate-y-0.5 border px-2.5 py-1 font-medium ${getTypeColor()}`}
       onClick={onClick}
     >
-      <div className="p-0.5 rounded bg-current/10">
+      <div className="flex items-center justify-center">
         {getIcon()}
       </div>
-      <span className="text-[10px] sm:text-xs truncate max-w-[100px] sm:max-w-none">{domain}</span>
+      <span className="text-xs truncate max-w-[100px] sm:max-w-none">{domain}</span>
+      {count !== undefined && (
+        <span className="ml-0.5 px-1.5 py-0.5 rounded-full bg-white/20 text-[10px] tabular-nums">
+          {count}
+        </span>
+      )}
     </Badge>
   );
 }

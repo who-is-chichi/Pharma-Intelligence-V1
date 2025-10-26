@@ -91,18 +91,18 @@ export function TeamSettings() {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="p-2 sm:p-3 md:p-6 border-b border-border/50 flex-shrink-0 bg-background/50 backdrop-blur-sm">
-        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-4">
+      <div className="p-4 md:p-6 border-b border-border/50 flex-shrink-0 bg-background-elevated" style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)' }}>
+        <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-gradient">Team Settings</h1>
-            <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+            <h2 className="text-xl font-semibold text-gradient">Team Settings</h2>
+            <p className="text-sm text-muted-foreground mt-1">
               Manage team members, roles, and permissions
             </p>
           </div>
           <Dialog open={isInviteOpen} onOpenChange={setIsInviteOpen}>
             <DialogTrigger asChild>
-              <Button className="bg-gradient-to-r from-primary to-purple-600 hover:opacity-90 gap-1.5 sm:gap-2 text-xs sm:text-sm px-3 sm:px-4 w-full sm:w-auto">
-                <UserPlus className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <Button className="bg-gradient-to-r from-[#0072B1] to-[#00BFA5] gap-2 font-medium w-full sm:w-auto" style={{ boxShadow: '0 4px 12px rgba(0, 114, 177, 0.3)' }}>
+                <UserPlus className="h-4 w-4" />
                 Invite Member
               </Button>
             </DialogTrigger>

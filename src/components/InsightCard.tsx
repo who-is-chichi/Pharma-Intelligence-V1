@@ -48,14 +48,27 @@ export function InsightCard({
 
   return (
     <Card 
-      className={`p-3 sm:p-4 cursor-pointer transition-all duration-300 border-l-4 ${getSeverityBorderColor()} hover:shadow-lg hover:scale-[1.01] group card-elevated`}
+      className={`p-4 cursor-pointer transition-all duration-300 border-l-4 ${getSeverityBorderColor()} hover:shadow-xl hover:-translate-y-1 group border border-border/50 bg-card/95 backdrop-blur-sm`}
       onClick={onClick}
+      style={{ 
+        boxShadow: '0 4px 8px -2px rgba(0, 0, 0, 0.4), 0 2px 4px -2px rgba(0, 0, 0, 0.4)'
+      }}
     >
-      <div className="space-y-2.5 sm:space-y-3">
-        {/* Header */}
-        <div className="space-y-1.5 sm:space-y-2">
-          <h3 className="text-sm sm:text-base group-hover:text-primary transition-colors leading-snug">{title}</h3>
-          <p className="text-xs sm:text-sm text-muted-foreground leading-relaxed">{summary}</p>
+      <div className="space-y-3">
+        {/* Header with metadata */}
+        <div className="flex items-start justify-between gap-3 pb-2 border-b border-border/30">
+          <div className="flex-1 min-w-0">
+            <h3 className="text-base font-semibold group-hover:text-[#0072B1] transition-colors leading-tight mb-1.5">{title}</h3>
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <Clock className="h-3 w-3" />
+              <span>{time}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Summary */}
+        <div>
+          <p className="text-sm text-muted-foreground leading-relaxed">{summary}</p>
         </div>
 
         {/* Impact & Confidence */}
@@ -66,28 +79,23 @@ export function InsightCard({
           </div>
         </div>
 
-        {/* Sources & Meta */}
-        <div className="flex items-center justify-between gap-3 flex-wrap">
-          <div className="flex items-center gap-2 flex-wrap">
-            {sources.map((source, idx) => (
-              <SourceChip
-                key={idx}
-                domain={source.domain}
-                type={source.type}
-                onClick={(e) => {
-                  e?.stopPropagation();
-                }}
-              />
-            ))}
-          </div>
-          <div className="flex items-center gap-1 text-xs text-muted-foreground">
-            <Clock className="h-3 w-3" />
-            <span>{time}</span>
-          </div>
+        {/* Sources */}
+        <div className="flex items-center gap-2 flex-wrap pt-2 border-t border-border/30">
+          <span className="text-xs text-muted-foreground mr-1">Sources:</span>
+          {sources.map((source, idx) => (
+            <SourceChip
+              key={idx}
+              domain={source.domain}
+              type={source.type}
+              onClick={(e) => {
+                e?.stopPropagation();
+              }}
+            />
+          ))}
         </div>
 
         {/* Actions */}
-        <div className="flex items-center gap-1 sm:gap-2 pt-2 border-t border-border overflow-x-auto">
+        <div className="flex items-center gap-1 sm:gap-2 pt-3 border-t border-border/50 overflow-x-auto">
           <TooltipProvider>
             <Tooltip>
               <TooltipTrigger asChild>

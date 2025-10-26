@@ -10,34 +10,34 @@ interface ImpactPillProps {
 
 export function ImpactPill({ metric, delta, impact, trend, severity = "neutral" }: ImpactPillProps) {
   const severityColors = {
-    success: "bg-emerald-500/10 text-emerald-400 border-emerald-500/30 shadow-[0_0_15px_rgba(16,185,129,0.15)]",
-    warn: "bg-amber-500/10 text-amber-400 border-amber-500/30 shadow-[0_0_15px_rgba(245,158,11,0.15)]",
-    danger: "bg-red-500/10 text-red-400 border-red-500/30 shadow-[0_0_15px_rgba(239,68,68,0.15)]",
-    neutral: "bg-blue-500/10 text-blue-400 border-blue-500/30 shadow-[0_0_15px_rgba(59,130,246,0.15)]",
+    success: "bg-[#43A047]/15 text-[#66BB6A] border-[#43A047]/40 shadow-[0_0_20px_rgba(67,160,71,0.2)]",
+    warn: "bg-[#FB8C00]/15 text-[#FFA726] border-[#FB8C00]/40 shadow-[0_0_20px_rgba(251,140,0,0.2)]",
+    danger: "bg-[#E53935]/15 text-[#EF5350] border-[#E53935]/40 shadow-[0_0_20px_rgba(229,57,53,0.2)]",
+    neutral: "bg-[#0072B1]/15 text-[#0072B1] border-[#0072B1]/40 shadow-[0_0_20px_rgba(0,114,177,0.2)]",
   };
 
   const iconBgColors = {
-    success: "bg-emerald-500/20",
-    warn: "bg-amber-500/20",
-    danger: "bg-red-500/20",
-    neutral: "bg-blue-500/20",
+    success: "bg-[#43A047]/25",
+    warn: "bg-[#FB8C00]/25",
+    danger: "bg-[#E53935]/25",
+    neutral: "bg-[#0072B1]/25",
   };
 
   const TrendIcon = trend === "up" ? ArrowUp : ArrowDown;
 
   return (
-    <div className={`inline-flex items-center gap-1.5 sm:gap-2 px-2 sm:px-3 py-1.5 sm:py-2 rounded-lg border backdrop-blur-sm ${severityColors[severity]} transition-all hover:scale-105`}>
-      <div className={`p-0.5 sm:p-1 rounded ${iconBgColors[severity]}`}>
-        <TrendIcon className="h-2.5 w-2.5 sm:h-3 sm:w-3" />
+    <div className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg border backdrop-blur-sm ${severityColors[severity]} transition-all hover:scale-105 hover:-translate-y-0.5 font-medium`}>
+      <div className={`p-1 rounded ${iconBgColors[severity]}`}>
+        <TrendIcon className="h-3 w-3" />
       </div>
-      <div className="flex items-baseline gap-1 sm:gap-1.5">
-        <span className="text-[10px] sm:text-xs opacity-75">{metric}</span>
-        <span className="text-xs sm:text-sm tabular-nums">
+      <div className="flex items-baseline gap-1.5">
+        <span className="text-xs opacity-80">{metric}</span>
+        <span className="text-sm tabular-nums font-semibold">
           {delta}
         </span>
       </div>
-      <div className="h-2.5 sm:h-3 w-px bg-current opacity-20" />
-      <span className="text-[10px] sm:text-xs tabular-nums opacity-90 whitespace-nowrap">{impact}</span>
+      <div className="h-3 w-px bg-current opacity-25" />
+      <span className="text-xs tabular-nums opacity-95 whitespace-nowrap">{impact}</span>
     </div>
   );
 }

@@ -27,71 +27,75 @@ export function Settings() {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="p-2 sm:p-3 md:p-6 border-b border-border/50 flex-shrink-0 bg-background/50 backdrop-blur-sm">
-        <h1 className="text-gradient">Settings</h1>
-        <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+      <div className="p-4 md:p-6 border-b border-border/50 flex-shrink-0 bg-background-elevated" style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)' }}>
+        <h2 className="text-xl font-semibold text-gradient">Settings</h2>
+        <p className="text-sm text-muted-foreground mt-1">
           Manage workspace configuration
         </p>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-2 sm:p-3 md:p-6 bg-gradient-to-b from-background via-background to-muted/20">
+      <div className="flex-1 overflow-y-auto p-4 md:p-6 bg-gradient-to-b from-background via-background to-background-section/30">
         <Tabs defaultValue="sources" className="h-full flex flex-col">
-          <TabsList className="bg-card/50 backdrop-blur-sm border border-border/50 grid grid-cols-2 md:grid-cols-4">
-            <TabsTrigger value="sources" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary data-[state=active]:to-purple-600 data-[state=active]:text-white text-[10px] sm:text-xs md:text-sm px-2">Sources</TabsTrigger>
-            <TabsTrigger value="alerts" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary data-[state=active]:to-purple-600 data-[state=active]:text-white text-[10px] sm:text-xs md:text-sm px-2">Alerts</TabsTrigger>
-            <TabsTrigger value="roles" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary data-[state=active]:to-purple-600 data-[state=active]:text-white text-[10px] sm:text-xs md:text-sm px-2">Roles</TabsTrigger>
-            <TabsTrigger value="exports" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-primary data-[state=active]:to-purple-600 data-[state=active]:text-white text-[10px] sm:text-xs md:text-sm px-2">Exports</TabsTrigger>
+          <TabsList className="bg-glass border border-border/50 grid grid-cols-2 md:grid-cols-4">
+            <TabsTrigger value="sources" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#0072B1] data-[state=active]:to-[#00BFA5] data-[state=active]:text-white font-medium">Sources</TabsTrigger>
+            <TabsTrigger value="alerts" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#0072B1] data-[state=active]:to-[#00BFA5] data-[state=active]:text-white font-medium">Alerts</TabsTrigger>
+            <TabsTrigger value="roles" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#0072B1] data-[state=active]:to-[#00BFA5] data-[state=active]:text-white font-medium">Roles</TabsTrigger>
+            <TabsTrigger value="exports" className="data-[state=active]:bg-gradient-to-r data-[state=active]:from-[#0072B1] data-[state=active]:to-[#00BFA5] data-[state=active]:text-white font-medium">Exports</TabsTrigger>
           </TabsList>
 
-          <div className="mt-3 sm:mt-4 md:mt-6">
+          <div className="mt-6">
             {/* Data Sources Tab */}
-            <TabsContent value="sources" className="space-y-3 sm:space-y-4 mt-0">
-              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-2 sm:gap-3">
-                <div className="text-xs sm:text-sm text-muted-foreground">
+            <TabsContent value="sources" className="space-y-4 mt-0">
+              <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3">
+                <div className="text-sm text-muted-foreground font-medium">
                   Manage data connections and sync schedules
                 </div>
-                <Button size="sm" className="bg-gradient-to-r from-primary to-purple-600 hover:shadow-lg transition-all w-full sm:w-auto text-xs sm:text-sm">
-                  <Plus className="h-3 w-3 sm:h-4 sm:w-4 mr-1" />
+                <Button size="sm" className="bg-gradient-to-r from-[#0072B1] to-[#00BFA5] hover:shadow-lg transition-all w-full sm:w-auto font-medium" style={{ boxShadow: '0 4px 12px rgba(0, 114, 177, 0.3)' }}>
+                  <Plus className="h-4 w-4 mr-2" />
                   Add Source
                 </Button>
               </div>
 
-              <div className="space-y-2 sm:space-y-3">
+              <div className="space-y-3">
                 {sources.map((source, idx) => (
                   <Card 
                     key={source.id} 
-                    className="p-3 sm:p-4 card-elevated animate-in fade-in slide-in-from-bottom-4"
-                    style={{ animationDelay: `${idx * 50}ms`, animationFillMode: 'backwards' }}
+                    className="p-4 border border-border/50 animate-in fade-in slide-in-from-bottom-4"
+                    style={{ 
+                      animationDelay: `${idx * 50}ms`, 
+                      animationFillMode: 'backwards',
+                      boxShadow: '0 4px 8px -2px rgba(0, 0, 0, 0.4)'
+                    }}
                   >
-                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-3">
+                    <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                       <div className="flex-1">
-                        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                          <div className="text-xs sm:text-sm truncate">{source.name}</div>
-                          <Badge variant="outline" className="text-[10px] sm:text-xs border-blue-500/30 bg-blue-500/10 text-blue-400">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <div className="text-sm font-semibold truncate">{source.name}</div>
+                          <Badge variant="outline" className="font-medium border-[#0072B1]/30 bg-[#0072B1]/10 text-[#0072B1]">
                             {source.type}
                           </Badge>
                           <Badge
                             variant="outline"
-                            className={`text-[10px] sm:text-xs ${
+                            className={`font-medium ${
                               source.status === "active"
-                                ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                                : "bg-red-500/10 text-red-400 border-red-500/30"
+                                ? "bg-[#43A047]/10 text-[#66BB6A] border-[#43A047]/30"
+                                : "bg-[#E53935]/10 text-[#EF5350] border-[#E53935]/30"
                             }`}
                           >
-                            {source.status === "active" && <div className="h-1 w-1 sm:h-1.5 sm:w-1.5 rounded-full bg-emerald-500 mr-1 sm:mr-1.5 animate-pulse" />}
+                            {source.status === "active" && <div className="h-1.5 w-1.5 rounded-full bg-[#66BB6A] mr-1.5 animate-pulse" />}
                             {source.status}
                           </Badge>
                         </div>
-                        <div className="text-[10px] sm:text-xs text-muted-foreground mt-1 sm:mt-1.5">
+                        <div className="text-xs text-muted-foreground mt-1.5 font-medium">
                           Last sync: {source.lastSync}
                         </div>
                       </div>
-                      <div className="flex gap-1.5 sm:gap-2">
-                        <Button variant="ghost" size="sm" className="hover:bg-primary/10 hover:text-primary transition-all h-8 w-8 p-0">
-                          <Edit className="h-3 w-3" />
+                      <div className="flex gap-2">
+                        <Button variant="ghost" size="sm" className="hover:bg-[#0072B1]/10 hover:text-[#0072B1] transition-all h-8 w-8 p-0">
+                          <Edit className="h-3.5 w-3.5" />
                         </Button>
-                        <Button variant="ghost" size="sm" className="hover:bg-red-500/10 hover:text-red-400 transition-all h-8 w-8 p-0">
-                          <Trash2 className="h-3 w-3" />
+                        <Button variant="ghost" size="sm" className="hover:bg-[#E53935]/10 hover:text-[#EF5350] transition-all h-8 w-8 p-0">
+                          <Trash2 className="h-3.5 w-3.5" />
                         </Button>
                       </div>
                     </div>
@@ -99,14 +103,14 @@ export function Settings() {
                 ))}
               </div>
 
-              <Card className="p-5 bg-gradient-to-br from-blue-500/10 to-purple-500/10 border-blue-500/30 card-elevated">
+              <Card className="p-5 bg-gradient-to-br from-[#0072B1]/10 to-[#00BFA5]/10 border-[#0072B1]/30" style={{ boxShadow: '0 4px 8px -2px rgba(0, 0, 0, 0.4)' }}>
                 <div className="flex items-center gap-2 mb-2">
-                  <div className="p-1.5 rounded-lg bg-blue-500/20">
+                  <div className="p-1.5 rounded-lg bg-[#0072B1]/20">
                     <span className="text-base">💡</span>
                   </div>
-                  <div className="text-sm text-blue-400">Tip</div>
+                  <div className="text-sm font-semibold text-[#0072B1]">Tip</div>
                 </div>
-                <div className="text-xs text-muted-foreground leading-relaxed">
+                <div className="text-sm text-muted-foreground leading-relaxed">
                   Connect additional data sources to improve signal coverage and reduce blind spots in your competitive intelligence.
                 </div>
               </Card>
@@ -115,43 +119,43 @@ export function Settings() {
             {/* Alert Rules Tab */}
             <TabsContent value="alerts" className="space-y-4 mt-0">
               <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-3">
-                <div className="text-sm text-muted-foreground">
+                <div className="text-sm text-muted-foreground font-medium">
                   Configure alert triggers and delivery preferences
                 </div>
-                <Button size="sm" className="w-full md:w-auto">
-                  <Plus className="h-4 w-4 mr-1" />
+                <Button size="sm" className="w-full md:w-auto bg-gradient-to-r from-[#0072B1] to-[#00BFA5] font-medium" style={{ boxShadow: '0 4px 12px rgba(0, 114, 177, 0.3)' }}>
+                  <Plus className="h-4 w-4 mr-2" />
                   New Rule
                 </Button>
               </div>
 
               <div className="space-y-3">
                 {alertRules.map((rule) => (
-                  <Card key={rule.id} className="p-4">
+                  <Card key={rule.id} className="p-4 border border-border/50" style={{ boxShadow: '0 4px 8px -2px rgba(0, 0, 0, 0.4)' }}>
                     <div className="flex items-start justify-between gap-4">
                       <div className="flex-1 space-y-2">
                         <div className="flex items-center gap-3">
-                          <div className="text-sm">{rule.category}</div>
-                          <Badge variant="secondary" className="text-xs">
+                          <div className="text-sm font-semibold">{rule.category}</div>
+                          <Badge variant="secondary" className="font-medium">
                             {rule.cadence}
                           </Badge>
                         </div>
-                        <div className="grid grid-cols-2 gap-3 text-xs">
+                        <div className="grid grid-cols-2 gap-3 text-sm">
                           <div>
-                            <span className="text-muted-foreground">Threshold: </span>
-                            {rule.threshold}
+                            <span className="text-muted-foreground font-medium">Threshold: </span>
+                            <span className="font-medium">{rule.threshold}</span>
                           </div>
                           <div>
-                            <span className="text-muted-foreground">Delivery: </span>
-                            {rule.delivery}
+                            <span className="text-muted-foreground font-medium">Delivery: </span>
+                            <span className="font-medium">{rule.delivery}</span>
                           </div>
                         </div>
                       </div>
                       <div className="flex gap-2">
-                        <Button variant="ghost" size="sm">
-                          <Edit className="h-3 w-3" />
+                        <Button variant="ghost" size="sm" className="hover:bg-[#0072B1]/10 hover:text-[#0072B1]">
+                          <Edit className="h-3.5 w-3.5" />
                         </Button>
-                        <Button variant="ghost" size="sm">
-                          <Trash2 className="h-3 w-3" />
+                        <Button variant="ghost" size="sm" className="hover:bg-[#E53935]/10 hover:text-[#EF5350]">
+                          <Trash2 className="h-3.5 w-3.5" />
                         </Button>
                       </div>
                     </div>

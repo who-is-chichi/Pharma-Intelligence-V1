@@ -143,14 +143,14 @@ export function Copilot() {
       {/* Chat Thread */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Header */}
-        <div className="p-2 sm:p-3 md:p-6 border-b border-border/50 flex-shrink-0 bg-background/50 backdrop-blur-sm">
-          <div className="flex items-center gap-2 sm:gap-3">
-            <div className="p-1.5 sm:p-2 rounded-lg bg-gradient-to-br from-primary to-purple-600 shadow-lg">
-              <Sparkles className="h-4 w-4 sm:h-5 sm:w-5 text-white" />
+        <div className="p-4 md:p-6 border-b border-border/50 flex-shrink-0 bg-background-elevated" style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)' }}>
+          <div className="flex items-center gap-3">
+            <div className="p-2 rounded-lg bg-gradient-to-br from-[#0072B1] to-[#00BFA5] shadow-lg" style={{ boxShadow: '0 0 16px rgba(0, 191, 165, 0.3)' }}>
+              <Sparkles className="h-5 w-5 text-white" />
             </div>
             <div>
-              <h1 className="text-gradient">Strategic Copilot</h1>
-              <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">
+              <h2 className="text-xl font-semibold text-gradient">Strategic Copilot</h2>
+              <p className="text-sm text-muted-foreground mt-0.5">
                 AI-powered insights and analysis
               </p>
             </div>
@@ -160,7 +160,7 @@ export function Copilot() {
         {/* Messages */}
         <div 
           ref={scrollRef}
-          className="flex-1 overflow-y-auto p-2 sm:p-3 md:p-6 space-y-3 sm:space-y-4 md:space-y-6 bg-gradient-to-b from-background via-background to-muted/20"
+          className="flex-1 overflow-y-auto p-4 md:p-6 space-y-4 md:space-y-6 bg-gradient-to-b from-background via-background to-background-section/30"
         >
           {messages.map((msg, idx) => (
             <div
@@ -169,27 +169,31 @@ export function Copilot() {
               style={{ animationDelay: `${idx * 30}ms`, animationFillMode: 'backwards' }}
             >
               <div
-                className={`max-w-3xl rounded-xl sm:rounded-2xl p-3 sm:p-4 ${
+                className={`max-w-3xl rounded-2xl p-4 transition-all ${
                   msg.role === "user"
-                    ? "bg-gradient-to-br from-primary to-blue-600 text-white shadow-lg"
-                    : "bg-card/80 backdrop-blur-sm border border-border/50 shadow-md"
+                    ? "bg-gradient-to-br from-[#0072B1] to-[#00BFA5] text-white"
+                    : "bg-glass border border-border/50"
                 }`}
+                style={msg.role === "user" 
+                  ? { boxShadow: '0 4px 12px rgba(0, 114, 177, 0.4)' }
+                  : { boxShadow: '0 4px 8px -2px rgba(0, 0, 0, 0.4)' }
+                }
               >
                 <div className="prose prose-xs sm:prose-sm max-w-none prose-invert whitespace-pre-wrap text-sm sm:text-base">
                   {msg.content}
                 </div>
                 {msg.citations && msg.citations.length > 0 && (
                   <div className="mt-4 pt-4 border-t border-border/30 space-y-2">
-                    <div className="text-xs text-muted-foreground">Sources:</div>
+                    <div className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Sources:</div>
                     {msg.citations.map((citation, i) => (
                       <div
                         key={i}
-                        className="flex items-center gap-2 text-xs hover:bg-muted/30 p-2 rounded-lg transition-all cursor-pointer"
+                        className="flex items-center gap-2 text-xs hover:bg-[#0072B1]/10 p-2 rounded-lg transition-all cursor-pointer border border-transparent hover:border-[#0072B1]/30"
                       >
-                        <BookmarkPlus className="h-3 w-3 text-primary" />
+                        <BookmarkPlus className="h-3.5 w-3.5 text-[#0072B1]" />
                         <div>
-                          <div className="font-medium">{citation.title}</div>
-                          <div className="text-muted-foreground text-xs">{citation.source}</div>
+                          <div className="font-semibold">{citation.title}</div>
+                          <div className="text-muted-foreground text-xs mt-0.5">{citation.source}</div>
                         </div>
                       </div>
                     ))}
@@ -200,12 +204,12 @@ export function Copilot() {
           ))}
 
           {isTyping && (
-            <div className="flex justify-start">
-              <div className="bg-card/80 backdrop-blur-sm border border-border/50 rounded-2xl p-4 shadow-md">
+            <div className="flex justify-start animate-in fade-in">
+              <div className="bg-glass border border-border/50 rounded-2xl p-4" style={{ boxShadow: '0 4px 8px -2px rgba(0, 0, 0, 0.4)' }}>
                 <div className="flex gap-1.5">
-                  <div className="h-2 w-2 rounded-full bg-primary animate-pulse" style={{ animationDelay: "0ms" }} />
-                  <div className="h-2 w-2 rounded-full bg-primary animate-pulse" style={{ animationDelay: "150ms" }} />
-                  <div className="h-2 w-2 rounded-full bg-primary animate-pulse" style={{ animationDelay: "300ms" }} />
+                  <div className="h-2.5 w-2.5 rounded-full bg-[#0072B1] animate-pulse" style={{ animationDelay: "0ms" }} />
+                  <div className="h-2.5 w-2.5 rounded-full bg-[#00BFA5] animate-pulse" style={{ animationDelay: "150ms" }} />
+                  <div className="h-2.5 w-2.5 rounded-full bg-[#0072B1] animate-pulse" style={{ animationDelay: "300ms" }} />
                 </div>
               </div>
             </div>
@@ -213,16 +217,16 @@ export function Copilot() {
         </div>
 
         {/* Input Area */}
-        <div className="p-2 sm:p-3 md:p-6 border-t border-border/50 flex-shrink-0 bg-background/80 backdrop-blur-sm">
+        <div className="p-4 md:p-6 border-t border-border/50 flex-shrink-0 bg-background-elevated backdrop-blur-sm" style={{ boxShadow: '0 -2px 8px rgba(0, 0, 0, 0.2)' }}>
           {messages.length === 1 && (
-            <div className="mb-3 sm:mb-4 flex flex-wrap gap-1.5 sm:gap-2">
+            <div className="mb-4 flex flex-wrap gap-2">
               {quickChips.map((chip) => (
                 <Button
                   key={chip}
                   variant="outline"
                   size="sm"
                   onClick={() => handleQuickChip(chip)}
-                  className="text-[10px] sm:text-xs hover:bg-primary/10 hover:border-primary/50 hover:text-primary transition-all px-2 py-1"
+                  className="text-xs font-medium hover:bg-[#0072B1]/10 hover:border-[#0072B1]/50 hover:text-[#0072B1] transition-all px-3 py-1.5"
                 >
                   {chip}
                 </Button>
@@ -230,34 +234,35 @@ export function Copilot() {
             </div>
           )}
           
-          <div className="flex items-end gap-1.5 sm:gap-2">
+          <div className="flex items-end gap-2">
             <Textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={handleKeyPress}
               placeholder="Ask about market trends, competitive analysis, or request briefing materials..."
-              className="min-h-[50px] sm:min-h-[60px] resize-none transition-all focus:shadow-md focus:border-primary/50 text-sm"
+              className="min-h-[60px] resize-none transition-all focus:shadow-md focus:border-[#0072B1]/50 text-sm"
               disabled={isTyping}
             />
             <Button
               onClick={handleSend}
               disabled={!input.trim() || isTyping}
-              className="h-[50px] sm:h-[60px] px-3 sm:px-4 bg-gradient-to-r from-primary to-purple-600 hover:shadow-lg transition-all"
+              className="h-[60px] px-4 bg-gradient-to-r from-[#0072B1] to-[#00BFA5] hover:shadow-lg transition-all"
+              style={{ boxShadow: '0 4px 12px rgba(0, 114, 177, 0.3)' }}
             >
-              <Send className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+              <Send className="h-4 w-4" />
             </Button>
           </div>
-          <div className="text-xs text-muted-foreground mt-1.5 sm:mt-2 hidden sm:block">
+          <div className="text-xs text-muted-foreground mt-2 font-medium hidden sm:block">
             Press Enter to send, Shift+Enter for new line
           </div>
         </div>
       </div>
 
       {/* Suggested Prompts Sidebar - Hidden on mobile */}
-      <div className="hidden lg:block w-80 border-l border-border/50 flex-shrink-0 overflow-y-auto bg-muted/20">
+      <div className="hidden lg:block w-80 border-l border-border/50 flex-shrink-0 overflow-y-auto bg-background-section/30">
         <div className="p-6 space-y-6">
           <div>
-            <h3 className="mb-3">Quick Actions</h3>
+            <h3 className="font-semibold mb-3">Quick Actions</h3>
             <div className="space-y-2">
               {[
                 { label: "Generate Executive Brief", icon: "📊" },
@@ -268,7 +273,7 @@ export function Copilot() {
                 <Button
                   key={action.label}
                   variant="ghost"
-                  className="w-full justify-start hover:bg-muted/50 transition-all"
+                  className="w-full justify-start font-medium hover:bg-[#0072B1]/10 hover:text-[#0072B1] transition-all"
                   onClick={() => handleQuickChip(action.label)}
                 >
                   <span className="mr-2">{action.icon}</span>
@@ -281,7 +286,7 @@ export function Copilot() {
           <Separator className="bg-border/50" />
 
           <div>
-            <h3 className="mb-3">Recent Queries</h3>
+            <h3 className="font-semibold mb-3">Recent Queries</h3>
             <div className="space-y-3">
               {[
                 { query: "Market share trends", time: "2h ago" },
@@ -290,10 +295,11 @@ export function Copilot() {
               ].map((item, idx) => (
                 <Card
                   key={idx}
-                  className="p-3 cursor-pointer hover:bg-muted/50 transition-all card-elevated"
+                  className="p-3 cursor-pointer hover:bg-[#0072B1]/10 transition-all border border-border/50 hover:border-[#0072B1]/30 hover:-translate-y-0.5"
+                  style={{ boxShadow: '0 2px 4px rgba(0, 0, 0, 0.3)' }}
                   onClick={() => setInput(item.query)}
                 >
-                  <div className="text-sm">{item.query}</div>
+                  <div className="text-sm font-medium">{item.query}</div>
                   <div className="text-xs text-muted-foreground mt-1">{item.time}</div>
                 </Card>
               ))}
@@ -303,7 +309,7 @@ export function Copilot() {
           <Separator className="bg-border/50" />
 
           <div>
-            <h3 className="mb-3">Suggested Topics</h3>
+            <h3 className="font-semibold mb-3">Suggested Topics</h3>
             <div className="flex flex-wrap gap-2">
               {[
                 "Access Trends",
@@ -316,7 +322,7 @@ export function Copilot() {
                 <Badge
                   key={topic}
                   variant="outline"
-                  className="cursor-pointer hover:bg-primary/10 hover:border-primary/50 transition-all"
+                  className="cursor-pointer font-medium hover:bg-[#0072B1]/10 hover:border-[#0072B1]/50 hover:text-[#0072B1] transition-all"
                   onClick={() => setInput(`Tell me about ${topic}`)}
                 >
                   {topic}

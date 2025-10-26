@@ -34,33 +34,34 @@ export function Dossiers() {
 
   return (
     <div className="flex flex-col h-full">
-      <div className="p-2 sm:p-3 md:p-6 border-b border-border/50 flex-shrink-0 bg-background/50 backdrop-blur-sm">
-        <h1 className="text-gradient">Dossier Builder</h1>
-        <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+      <div className="p-4 md:p-6 border-b border-border/50 flex-shrink-0 bg-background-elevated" style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)' }}>
+        <h2 className="text-xl font-semibold text-gradient">Dossier Builder</h2>
+        <p className="text-sm text-muted-foreground mt-1">
           Generate comprehensive competitive intelligence reports
         </p>
       </div>
 
-      <div className="flex-1 overflow-y-auto bg-gradient-to-b from-background via-background to-muted/20">
-        <div className="p-2 sm:p-3 md:p-6 max-w-4xl mx-auto">
+      <div className="flex-1 overflow-y-auto bg-gradient-to-b from-background via-background to-background-section/30">
+        <div className="p-4 md:p-6 max-w-4xl mx-auto">
           {/* Progress Indicator */}
-          <div className="flex items-center gap-1 sm:gap-2 mb-4 sm:mb-6 md:mb-8">
+          <div className="flex items-center gap-2 mb-8">
             {[1, 2, 3, 4].map((s) => (
               <div key={s} className="flex items-center flex-1">
                 <div
-                  className={`h-7 w-7 sm:h-8 sm:w-8 md:h-10 md:w-10 rounded-full flex items-center justify-center text-xs sm:text-sm transition-all duration-300 ${
+                  className={`h-10 w-10 rounded-full flex items-center justify-center font-semibold transition-all duration-300 ${
                     s <= step 
-                      ? "bg-gradient-to-br from-primary to-purple-600 text-white shadow-lg scale-110" 
+                      ? "bg-gradient-to-br from-[#0072B1] to-[#00BFA5] text-white scale-110" 
                       : "bg-muted/50 text-muted-foreground"
                   }`}
+                  style={s <= step ? { boxShadow: '0 4px 12px rgba(0, 114, 177, 0.4)' } : {}}
                 >
                   {s}
                 </div>
                 {s < 4 && (
-                  <div className="flex-1 h-0.5 sm:h-1 mx-1 sm:mx-2 rounded-full overflow-hidden bg-muted/30">
+                  <div className="flex-1 h-1 mx-2 rounded-full overflow-hidden bg-muted/30">
                     <div 
                       className={`h-full transition-all duration-500 ${
-                        s < step ? "bg-gradient-to-r from-primary to-purple-600 w-full" : "w-0"
+                        s < step ? "bg-gradient-to-r from-[#0072B1] to-[#00BFA5] w-full" : "w-0"
                       }`} 
                     />
                   </div>
@@ -71,22 +72,22 @@ export function Dossiers() {
 
           {/* Step 1: Select Target */}
           {step === 1 && (
-            <Card className="p-3 sm:p-4 md:p-8 space-y-4 sm:space-y-6 card-elevated">
-              <div className="pb-3 sm:pb-4 border-b border-border/50">
-                <h2 className="text-gradient">Select Target</h2>
-                <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+            <Card className="p-8 space-y-6 border border-border/50" style={{ boxShadow: '0 4px 8px -2px rgba(0, 0, 0, 0.4)' }}>
+              <div className="pb-4 border-b border-border/50">
+                <h3 className="font-semibold text-gradient">Select Target</h3>
+                <p className="text-sm text-muted-foreground mt-1">
                   Choose competitor or therapeutic area
                 </p>
               </div>
 
-              <div className="space-y-3 sm:space-y-4">
+              <div className="space-y-4">
                 <div>
-                  <Label>Competitor</Label>
+                  <Label className="font-semibold">Competitor</Label>
                   <Select value={competitor} onValueChange={setCompetitor}>
-                    <SelectTrigger>
+                    <SelectTrigger className="mt-2">
                       <SelectValue placeholder="Select competitor..." />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="bg-glass">
                       <SelectItem value="compb">Competitor B</SelectItem>
                       <SelectItem value="compc">Competitor C</SelectItem>
                       <SelectItem value="compd">Competitor D</SelectItem>
@@ -95,12 +96,12 @@ export function Dossiers() {
                 </div>
 
                 <div>
-                  <Label>Therapeutic Area</Label>
+                  <Label className="font-semibold">Therapeutic Area</Label>
                   <Select>
-                    <SelectTrigger>
+                    <SelectTrigger className="mt-2">
                       <SelectValue placeholder="Oncology (current)" />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="bg-glass">
                       <SelectItem value="onc">Oncology</SelectItem>
                       <SelectItem value="cv">Cardiovascular</SelectItem>
                       <SelectItem value="cns">CNS</SelectItem>
@@ -109,12 +110,12 @@ export function Dossiers() {
                 </div>
 
                 <div>
-                  <Label>Timeframe</Label>
+                  <Label className="font-semibold">Timeframe</Label>
                   <Select value={timeframe} onValueChange={setTimeframe}>
-                    <SelectTrigger>
+                    <SelectTrigger className="mt-2">
                       <SelectValue placeholder="Select timeframe..." />
                     </SelectTrigger>
-                    <SelectContent>
+                    <SelectContent className="bg-glass">
                       <SelectItem value="q4">Q4 2025</SelectItem>
                       <SelectItem value="2025">Full Year 2025</SelectItem>
                       <SelectItem value="ytd">YTD 2025</SelectItem>
@@ -128,7 +129,8 @@ export function Dossiers() {
                 <Button 
                   onClick={() => setStep(2)} 
                   disabled={!competitor || !timeframe}
-                  className="bg-gradient-to-r from-primary to-purple-600 hover:shadow-lg transition-all disabled:opacity-50"
+                  className="bg-gradient-to-r from-[#0072B1] to-[#00BFA5] hover:shadow-lg transition-all disabled:opacity-50 font-medium"
+                  style={{ boxShadow: '0 4px 12px rgba(0, 114, 177, 0.3)' }}
                 >
                   Next: Select Sections
                 </Button>
@@ -138,9 +140,9 @@ export function Dossiers() {
 
           {/* Step 2: Select Sections */}
           {step === 2 && (
-            <Card className="p-4 md:p-8 space-y-6 card-elevated">
+            <Card className="p-8 space-y-6 border border-border/50" style={{ boxShadow: '0 4px 8px -2px rgba(0, 0, 0, 0.4)' }}>
               <div className="pb-4 border-b border-border/50">
-                <h2 className="text-gradient">Select Sections</h2>
+                <h3 className="font-semibold text-gradient">Select Sections</h3>
                 <p className="text-sm text-muted-foreground mt-1">
                   Choose content to include in the dossier
                 </p>
@@ -155,7 +157,7 @@ export function Dossiers() {
                   { key: "pricing", label: "Pricing & Contracting", desc: "List price and rebate trends" },
                   { key: "promotional", label: "Promotional Activity", desc: "Marketing and sales tactics" },
                 ].map((section) => (
-                  <div key={section.key} className="flex items-start gap-2 sm:gap-3 p-3 sm:p-4 bg-muted/20 hover:bg-muted/40 rounded-lg border border-border/30 hover:border-primary/30 transition-all cursor-pointer">
+                  <div key={section.key} className="flex items-start gap-3 p-4 bg-muted/20 hover:bg-[#0072B1]/10 rounded-lg border border-border/30 hover:border-[#0072B1]/30 transition-all cursor-pointer">
                     <Checkbox
                       id={section.key}
                       checked={sections[section.key as keyof typeof sections]}
@@ -165,20 +167,20 @@ export function Dossiers() {
                       className="mt-0.5"
                     />
                     <div className="flex-1 min-w-0">
-                      <label htmlFor={section.key} className="text-xs sm:text-sm cursor-pointer block">
+                      <label htmlFor={section.key} className="text-sm font-semibold cursor-pointer block">
                         {section.label}
                       </label>
-                      <div className="text-[10px] sm:text-xs text-muted-foreground mt-0.5">{section.desc}</div>
+                      <div className="text-xs text-muted-foreground mt-1">{section.desc}</div>
                     </div>
                   </div>
                 ))}
               </div>
 
               <div className="flex justify-between pt-2">
-                <Button variant="outline" onClick={() => setStep(1)} className="transition-all hover:shadow-md hover:border-primary/50 text-xs sm:text-sm px-3 sm:px-4">
+                <Button variant="outline" onClick={() => setStep(1)} className="transition-all hover:shadow-md hover:border-[#0072B1]/50 font-medium">
                   Back
                 </Button>
-                <Button onClick={() => setStep(3)} className="bg-gradient-to-r from-primary to-purple-600 hover:shadow-lg transition-all text-xs sm:text-sm px-3 sm:px-4">
+                <Button onClick={() => setStep(3)} className="bg-gradient-to-r from-[#0072B1] to-[#00BFA5] hover:shadow-lg transition-all font-medium" style={{ boxShadow: '0 4px 12px rgba(0, 114, 177, 0.3)' }}>
                   Next: Preview
                 </Button>
               </div>
@@ -187,43 +189,47 @@ export function Dossiers() {
 
           {/* Step 3: Preview */}
           {step === 3 && (
-            <Card className="p-3 sm:p-4 md:p-8 space-y-4 sm:space-y-6 card-elevated">
-              <div className="pb-3 sm:pb-4 border-b border-border/50">
-                <h2 className="text-gradient">Preview Dossier</h2>
-                <p className="text-xs sm:text-sm text-muted-foreground mt-1">
+            <Card className="p-8 space-y-6 border border-border/50" style={{ boxShadow: '0 4px 8px -2px rgba(0, 0, 0, 0.4)' }}>
+              <div className="pb-4 border-b border-border/50">
+                <h3 className="font-semibold text-gradient">Preview Dossier</h3>
+                <p className="text-sm text-muted-foreground mt-1">
                   Review content before export
                 </p>
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2 sm:gap-3 md:gap-4">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
                 {thumbnails.map((thumb, idx) => (
                   <div
                     key={thumb.page}
-                    className="aspect-[8.5/11] bg-muted/20 rounded-lg p-2 sm:p-3 border border-border/30 hover:border-primary/50 hover:bg-muted/40 cursor-pointer transition-all hover:scale-105 hover:shadow-lg animate-in fade-in slide-in-from-bottom-4"
-                    style={{ animationDelay: `${idx * 30}ms`, animationFillMode: 'backwards' }}
+                    className="aspect-[8.5/11] bg-muted/20 rounded-lg p-3 border border-border/30 hover:border-[#0072B1]/50 hover:bg-[#0072B1]/10 cursor-pointer transition-all hover:scale-105 animate-in fade-in slide-in-from-bottom-4"
+                    style={{ 
+                      animationDelay: `${idx * 30}ms`, 
+                      animationFillMode: 'backwards',
+                      boxShadow: '0 2px 4px rgba(0, 0, 0, 0.3)'
+                    }}
                   >
                     <div className="flex items-center justify-center h-full">
                       <div className="text-center">
-                        <FileText className="h-6 w-6 sm:h-8 sm:w-8 mx-auto mb-1 sm:mb-2 text-muted-foreground group-hover:text-primary transition-colors" />
-                        <div className="text-[10px] sm:text-xs">Page {thumb.page}</div>
-                        <div className="text-[10px] sm:text-xs text-muted-foreground mt-0.5 sm:mt-1 line-clamp-2">{thumb.title}</div>
+                        <FileText className="h-8 w-8 mx-auto mb-2 text-muted-foreground transition-colors" />
+                        <div className="text-xs font-semibold">Page {thumb.page}</div>
+                        <div className="text-xs text-muted-foreground mt-1 line-clamp-2">{thumb.title}</div>
                       </div>
                     </div>
                   </div>
                 ))}
               </div>
 
-              <div className="flex flex-col sm:flex-row justify-between gap-2 sm:gap-0 pt-3 sm:pt-4 border-t border-border/50">
-                <Button variant="outline" onClick={() => setStep(2)} className="transition-all hover:shadow-md hover:border-primary/50 text-xs sm:text-sm px-3 sm:px-4">
+              <div className="flex flex-col sm:flex-row justify-between gap-2 sm:gap-0 pt-4 border-t border-border/50">
+                <Button variant="outline" onClick={() => setStep(2)} className="transition-all hover:shadow-md hover:border-[#0072B1]/50 font-medium">
                   Back
                 </Button>
-                <div className="flex gap-1.5 sm:gap-2">
-                  <Button variant="outline" className="transition-all hover:shadow-md hover:border-primary/50 text-xs sm:text-sm px-2 sm:px-4">
-                    <Eye className="h-3 w-3 sm:h-4 sm:w-4 sm:mr-2" />
+                <div className="flex gap-2">
+                  <Button variant="outline" className="transition-all hover:shadow-md hover:border-[#0072B1]/50 font-medium">
+                    <Eye className="h-4 w-4 sm:mr-2" />
                     <span className="hidden sm:inline">Full Preview</span>
                     <span className="sm:hidden">Preview</span>
                   </Button>
-                  <Button onClick={() => setStep(4)} className="bg-gradient-to-r from-primary to-purple-600 hover:shadow-lg transition-all text-xs sm:text-sm px-3 sm:px-4 whitespace-nowrap">
+                  <Button onClick={() => setStep(4)} className="bg-gradient-to-r from-[#0072B1] to-[#00BFA5] hover:shadow-lg transition-all font-medium whitespace-nowrap" style={{ boxShadow: '0 4px 12px rgba(0, 114, 177, 0.3)' }}>
                     Next: Export
                   </Button>
                 </div>
@@ -233,9 +239,9 @@ export function Dossiers() {
 
           {/* Step 4: Export */}
           {step === 4 && (
-            <Card className="p-8 space-y-6 card-elevated">
+            <Card className="p-8 space-y-6 border border-border/50" style={{ boxShadow: '0 4px 8px -2px rgba(0, 0, 0, 0.4)' }}>
               <div className="pb-4 border-b border-border/50">
-                <h2 className="text-gradient">Export Dossier</h2>
+                <h3 className="font-semibold text-gradient">Export Dossier</h3>
                 <p className="text-sm text-muted-foreground mt-1">
                   Choose format and destination
                 </p>
