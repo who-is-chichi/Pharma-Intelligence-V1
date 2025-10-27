@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useLocation } from "react-router-dom";
 import { Card } from "../ui/card";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -8,11 +9,22 @@ import { Checkbox } from "../ui/checkbox";
 
 interface AuthProps {
   onAuthSuccess: () => void;
+  onForgotPassword?: () => void;
 }
 
-export function Auth({ onAuthSuccess }: AuthProps) {
+export function Auth({ onAuthSuccess, onForgotPassword }: AuthProps) {
+  const location = useLocation();
   const [activeTab, setActiveTab] = useState("login");
   const [agreedToTerms, setAgreedToTerms] = useState(false);
+
+  // Set default tab based on route
+  useEffect(() => {
+    if (location.pathname === "/signup") {
+      setActiveTab("signup");
+    } else {
+      setActiveTab("login");
+    }
+  }, [location.pathname]);
   
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
@@ -81,6 +93,7 @@ export function Auth({ onAuthSuccess }: AuthProps) {
                     <Label htmlFor="login-password" className="font-semibold">Password</Label>
                     <button
                       type="button"
+                      onClick={onForgotPassword}
                       className="text-xs text-[#0072B1] hover:text-[#00BFA5] font-medium transition-colors"
                     >
                       Forgot password?

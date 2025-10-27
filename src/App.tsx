@@ -1,7 +1,26 @@
-import { useState, useEffect } from "react";
-import { AppSidebar } from "./components/AppSidebar";
-import { TopBar } from "./components/TopBar";
+import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
+import { useState } from "react";
+import { Toaster } from "./components/ui/sonner";
+
+// Layouts
+import { PublicLayout } from "./components/layouts/PublicLayout";
+import { AppLayout } from "./components/layouts/AppLayout";
+
+// Public Pages
+import { Homepage } from "./components/views/public/Homepage";
+import { Pricing } from "./components/views/public/Pricing";
+import { Features } from "./components/views/public/Features";
+import { Contact } from "./components/views/public/Contact";
+import { About } from "./components/views/public/About";
+import { Terms } from "./components/views/public/Terms";
+import { Privacy } from "./components/views/public/Privacy";
+
+// Auth Pages
 import { Auth } from "./components/views/Auth";
+import { PasswordReset } from "./components/views/PasswordReset";
+import { EmailVerification } from "./components/views/EmailVerification";
+
+// Protected App Pages
 import { DashboardExecutive } from "./components/views/DashboardExecutive";
 import { SignalsFeed } from "./components/views/SignalsFeed";
 import { Copilot } from "./components/views/Copilot";
@@ -13,29 +32,10 @@ import { Settings } from "./components/views/Settings";
 import { Profile } from "./components/views/Profile";
 import { TeamSettings } from "./components/views/TeamSettings";
 import { Billing } from "./components/views/Billing";
-import { Toaster } from "./components/ui/sonner";
-import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from "./components/ui/sheet";
 
 export default function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
-  const [currentView, setCurrentView] = useState("dashboard");
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-  const [isMobile, setIsMobile] = useState(false);
-
-  useEffect(() => {
-    const checkMobile = () => {
-      setIsMobile(window.innerWidth < 768);
-    };
-    
-    checkMobile();
-    window.addEventListener("resize", checkMobile);
-    return () => window.removeEventListener("resize", checkMobile);
-  }, []);
-
-  const handleViewChange = (view: string) => {
-    setCurrentView(view);
-    setIsMobileMenuOpen(false);
-  };
+  const [userEmail, setUserEmail] = useState("");
 
   const handleAuthSuccess = () => {
     setIsAuthenticated(true);
@@ -43,87 +43,242 @@ export default function App() {
 
   const handleLogout = () => {
     setIsAuthenticated(false);
-    setCurrentView("dashboard");
   };
 
-  const renderView = () => {
-    switch (currentView) {
-      case "dashboard":
-        return <DashboardExecutive />;
-      case "home":
-        return <SignalsFeed />;
-      case "copilot":
-        return <Copilot />;
-      case "scenario":
-        return <ScenarioLab />;
-      case "benchmarks":
-        return <Benchmarks />;
-      case "dossiers":
-        return <Dossiers />;
-      case "alerts":
-        return <Alerts />;
-      case "settings":
-        return <Settings />;
-      case "profile":
-        return <Profile />;
-      case "team-settings":
-        return <TeamSettings />;
-      case "billing":
-        return <Billing />;
-      default:
-        return <DashboardExecutive />;
+  const handleEmailVerification = (email: string) => {
+    setUserEmail(email);
+  };
+
+  // Protected Route Component
+  function ProtectedRoute({ children }: { children: React.ReactNode }) {
+    if (!isAuthenticated) {
+      return <Navigate to="/login" replace />;
     }
-  };
+    return <AppLayout onLogout={handleLogout}>{children}</AppLayout>;
+  }
 
-  // Show Auth screen if not authenticated
-  if (!isAuthenticated) {
-    return (
-      <div className="dark min-h-screen bg-background text-foreground">
-        <Auth onAuthSuccess={handleAuthSuccess} />
-        <Toaster />
-      </div>
-    );
+  // Auth Route Component (redirect to app if already logged in)
+  function AuthRoute({ children }: { children: React.ReactNode }) {
+    if (isAuthenticated) {
+      return <Navigate to="/app/dashboard" replace />;
+    }
+    return <>{children}</>;
   }
 
   return (
     <div className="dark min-h-screen bg-background text-foreground">
-      <div className="flex h-screen">
-        {/* Desktop Sidebar */}
-        {!isMobile && <AppSidebar currentView={currentView} onViewChange={handleViewChange} />}
-
-        {/* Mobile Sidebar */}
-        {isMobile && (
-          <Sheet open={isMobileMenuOpen} onOpenChange={setIsMobileMenuOpen}>
-            <SheetContent side="left" className="p-0 w-64">
-              <SheetHeader className="sr-only">
-                <SheetTitle>Navigation Menu</SheetTitle>
-                <SheetDescription>Navigate between different sections of the application</SheetDescription>
-              </SheetHeader>
-              <AppSidebar currentView={currentView} onViewChange={handleViewChange} />
-            </SheetContent>
-          </Sheet>
-        )}
-
-        {/* Main Content */}
-        <div className="flex-1 flex flex-col min-w-0">
-          {/* Top Bar */}
-          <TopBar 
-            currentView={currentView} 
-            onViewChange={handleViewChange}
-            isMobile={isMobile}
-            onMobileMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            onLogout={handleLogout}
+      <BrowserRouter>
+        <Routes>
+          {/* Public Routes */}
+          <Route
+            path="/"
+            element={
+              <PublicLayout>
+                <Homepage />
+              </PublicLayout>
+            }
+          />
+          <Route
+            path="/features"
+            element={
+              <PublicLayout>
+                <Features />
+              </PublicLayout>
+            }
+          />
+          <Route
+            path="/pricing"
+            element={
+              <PublicLayout>
+                <Pricing />
+              </PublicLayout>
+            }
+          />
+          <Route
+            path="/about"
+            element={
+              <PublicLayout>
+                <About />
+              </PublicLayout>
+            }
+          />
+          <Route
+            path="/contact"
+            element={
+              <PublicLayout>
+                <Contact />
+              </PublicLayout>
+            }
+          />
+          <Route
+            path="/terms"
+            element={
+              <PublicLayout>
+                <Terms />
+              </PublicLayout>
+            }
+          />
+          <Route
+            path="/privacy"
+            element={
+              <PublicLayout>
+                <Privacy />
+              </PublicLayout>
+            }
           />
 
-          {/* View Content */}
-          <div className="flex-1 min-h-0">
-            {renderView()}
-          </div>
-        </div>
-      </div>
+          {/* Auth Routes */}
+          <Route
+            path="/login"
+            element={
+              <AuthRoute>
+                <Auth
+                  onAuthSuccess={handleAuthSuccess}
+                  onForgotPassword={() => window.location.href = "/reset-password"}
+                />
+              </AuthRoute>
+            }
+          />
+          <Route
+            path="/signup"
+            element={
+              <AuthRoute>
+                <Auth
+                  onAuthSuccess={handleAuthSuccess}
+                  onForgotPassword={() => window.location.href = "/reset-password"}
+                />
+              </AuthRoute>
+            }
+          />
+          <Route
+            path="/reset-password"
+            element={
+              <AuthRoute>
+                <PasswordReset
+                  onBackToLogin={() => window.location.href = "/login"}
+                  onResetSuccess={() => window.location.href = "/login"}
+                />
+              </AuthRoute>
+            }
+          />
+          <Route
+            path="/verify-email"
+            element={
+              <AuthRoute>
+                <EmailVerification
+                  email={userEmail}
+                  onContinue={handleAuthSuccess}
+                  onResendEmail={() => handleEmailVerification(userEmail)}
+                />
+              </AuthRoute>
+            }
+          />
 
-      {/* Toast Notifications */}
-      <Toaster />
+          {/* Protected App Routes */}
+          <Route
+            path="/app"
+            element={
+              <ProtectedRoute>
+                <Navigate to="/app/dashboard" replace />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/dashboard"
+            element={
+              <ProtectedRoute>
+                <DashboardExecutive />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/signals"
+            element={
+              <ProtectedRoute>
+                <SignalsFeed />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/copilot"
+            element={
+              <ProtectedRoute>
+                <Copilot />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/scenario"
+            element={
+              <ProtectedRoute>
+                <ScenarioLab />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/benchmarks"
+            element={
+              <ProtectedRoute>
+                <Benchmarks />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/dossiers"
+            element={
+              <ProtectedRoute>
+                <Dossiers />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/alerts"
+            element={
+              <ProtectedRoute>
+                <Alerts />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/team"
+            element={
+              <ProtectedRoute>
+                <TeamSettings />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/billing"
+            element={
+              <ProtectedRoute>
+                <Billing />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/profile"
+            element={
+              <ProtectedRoute>
+                <Profile />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/app/settings"
+            element={
+              <ProtectedRoute>
+                <Settings />
+              </ProtectedRoute>
+            }
+          />
+
+          {/* Catch all - redirect to home */}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+
+        {/* Toast Notifications */}
+        <Toaster />
+      </BrowserRouter>
     </div>
   );
 }
