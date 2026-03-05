@@ -1,4 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { useAuth } from "../../hooks/useAuth";
+import { auth } from "../../lib/firebase";
+import { updateProfile } from "firebase/auth";
+import { getFirebaseErrorMessage } from "../../lib/firebase";
+import { PageLoadingState } from "../PageLoadingState";
 import { Card } from "../ui/card";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -8,17 +13,41 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import { Avatar, AvatarFallback } from "../ui/avatar";
 import { Badge } from "../ui/badge";
 import { Separator } from "../ui/separator";
-import { User, Mail, Building2, Phone, Globe, Bell, Lock, Shield, Activity } from "lucide-react";
+import { User, Mail, Building2, Phone, Globe, Lock, Shield, Activity, CheckCircle2, AlertCircle } from "lucide-react";
 import { toast } from "sonner@2.0.3";
 
 export function Profile() {
+  const { displayName, userEmail, emailVerified, resetPassword } = useAuth();
+  const [isLoading, setIsLoading] = useState(true);
   const [notifyEmail, setNotifyEmail] = useState(true);
   const [notifySlack, setNotifySlack] = useState(true);
   const [notifyWeekly, setNotifyWeekly] = useState(false);
   const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
+  const [profileName, setProfileName] = useState(displayName);
 
-  const handleSaveProfile = () => {
-    toast.success("Profile updated successfully");
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLoading(false), 600);
+    return () => clearTimeout(timer);
+  }, []);
+
+  // Sync name from auth when it loads
+  useEffect(() => {
+    if (displayName) setProfileName(displayName);
+  }, [displayName]);
+
+  if (isLoading) {
+    return <PageLoadingState variant="cards" />;
+  }
+
+  const handleSaveProfile = async () => {
+    try {
+      if (auth.currentUser) {
+        await updateProfile(auth.currentUser, { displayName: profileName });
+      }
+      toast.success("Profile updated successfully");
+    } catch (err) {
+      toast.error(getFirebaseErrorMessage(err));
+    }
   };
 
   const handleSaveNotifications = () => {
@@ -62,7 +91,7 @@ export function Profile() {
                 <div className="flex flex-col sm:flex-row items-center gap-6">
                   <Avatar className="h-24 w-24 ring-4 ring-[#0072B1]/20">
                     <AvatarFallback className="bg-gradient-to-br from-[#0072B1] to-[#00BFA5] text-primary-foreground text-2xl font-semibold">
-                      JD
+                      {displayName ? displayName.split(" ").map((n) => n[0]).join("").toUpperCase().slice(0, 2) : "PI"}
                     </AvatarFallback>
                   </Avatar>
                   <div className="flex-1 space-y-4 text-center sm:text-left">
@@ -82,26 +111,24 @@ export function Profile() {
                 <div>
                   <h3 className="font-semibold mb-4">Personal Information</h3>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div className="space-y-2">
-                      <Label htmlFor="firstName" className="flex items-center gap-2 font-semibold">
+                    <div className="space-y-2 md:col-span-2">
+                      <Label htmlFor="displayName" className="flex items-center gap-2 font-semibold">
                         <User className="h-4 w-4 text-muted-foreground" />
-                        First Name
+                        Display Name
                       </Label>
-                      <Input id="firstName" defaultValue="John" className="font-medium" />
+                      <Input id="displayName" value={profileName} onChange={(e) => setProfileName(e.target.value)} className="font-medium" />
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="lastName" className="flex items-center gap-2">
-                        <User className="h-4 w-4 text-muted-foreground" />
-                        Last Name
-                      </Label>
-                      <Input id="lastName" defaultValue="Doe" />
-                    </div>
-                    <div className="space-y-2">
+                    <div className="space-y-2 md:col-span-2">
                       <Label htmlFor="email" className="flex items-center gap-2">
                         <Mail className="h-4 w-4 text-muted-foreground" />
                         Email
+                        {emailVerified ? (
+                          <span className="ml-auto flex items-center gap-1 text-xs text-emerald-400 font-medium"><CheckCircle2 className="h-3 w-3" />Verified</span>
+                        ) : (
+                          <span className="ml-auto flex items-center gap-1 text-xs text-amber-400 font-medium"><AlertCircle className="h-3 w-3" />Not verified</span>
+                        )}
                       </Label>
-                      <Input id="email" type="email" defaultValue="john.doe@pharma.com" />
+                      <Input id="email" type="email" value={userEmail} readOnly className="font-medium opacity-70" />
                     </div>
                     <div className="space-y-2">
                       <Label htmlFor="phone" className="flex items-center gap-2">
@@ -237,20 +264,25 @@ export function Profile() {
                   <p className="text-sm text-muted-foreground mb-4">
                     Update your password
                   </p>
-                  <div className="space-y-4 max-w-md">
-                    <div className="space-y-2">
-                      <Label htmlFor="currentPassword">Current Password</Label>
-                      <Input id="currentPassword" type="password" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="newPassword">New Password</Label>
-                      <Input id="newPassword" type="password" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="confirmPassword">Confirm New Password</Label>
-                      <Input id="confirmPassword" type="password" />
-                    </div>
-                    <Button variant="outline" size="sm">Update Password</Button>
+                  <div className="space-y-3 max-w-md">
+                    <p className="text-sm text-muted-foreground font-medium">
+                      We will send a password reset link to <span className="text-foreground font-semibold">{userEmail}</span>
+                    </p>
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      className="font-medium hover:border-[#0072B1]/50"
+                      onClick={async () => {
+                        try {
+                          await resetPassword(userEmail);
+                          toast.success("Password reset email sent to your inbox");
+                        } catch (err) {
+                          toast.error(getFirebaseErrorMessage(err));
+                        }
+                      }}
+                    >
+                      Send Password Reset Email
+                    </Button>
                   </div>
                 </div>
               </Card>

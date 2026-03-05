@@ -1,476 +1,492 @@
-import { useState, useMemo } from "react";
+import { useState } from "react";
 import { Badge } from "../ui/badge";
 import { Button } from "../ui/button";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "../ui/table";
-import { UserPlus, Calendar, CheckCircle, AlertCircle, AlertTriangle, Clock, Filter, ArrowUpDown, X } from "lucide-react";
+import { Card } from "../ui/card";
+import { Input } from "../ui/input";
+import { Label } from "../ui/label";
+import { Checkbox } from "../ui/checkbox";
 import { ScrollArea } from "../ui/scroll-area";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuCheckboxItem,
-  DropdownMenuLabel,
-  DropdownMenuSeparator,
-} from "../ui/dropdown-menu";
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogFooter,
+} from "../ui/dialog";
+import {
+  Bell,
+  BellOff,
+  Eye,
+  X,
+  Plus,
+  Trash2,
+  AlertCircle,
+  Loader2,
+  ShieldAlert,
+} from "lucide-react";
 import { toast } from "sonner";
+import { useAlerts } from "../../hooks/useAlerts";
+import { useAlertRules } from "../../hooks/useAlertRules";
+import { api } from "../../lib/api/client";
+import {
+  SEVERITY_DISPLAY,
+  type AlertRuleApiRow,
+} from "../../types/alert";
 
-const alerts = [
-  {
-    id: "1",
-    severity: "critical",
-    title: "Major payer policy change - immediate action required",
-    owner: "Unassigned",
-    due: "Oct 25, 2025",
-    status: "open",
-    sla: "4h remaining",
-  },
-  {
-    id: "2",
-    severity: "high",
-    title: "Competitor B Phase III results exceed expectations",
-    owner: "Sarah Chen",
-    due: "Oct 27, 2025",
-    status: "in_progress",
-    sla: "On track",
-  },
-  {
-    id: "3",
-    severity: "medium",
-    title: "KOL sentiment shift detected in Q4 conferences",
-    owner: "Mike Johnson",
-    due: "Oct 30, 2025",
-    status: "in_progress",
-    sla: "On track",
-  },
-  {
-    id: "4",
-    severity: "critical",
-    title: "FDA breakthrough designation granted to Competitor C",
-    owner: "Unassigned",
-    due: "Oct 26, 2025",
-    status: "open",
-    sla: "12h remaining",
-  },
-  {
-    id: "5",
-    severity: "medium",
-    title: "Pricing pressure in EU markets",
-    owner: "Lisa Wang",
-    due: "Nov 1, 2025",
-    status: "open",
-    sla: "On track",
-  },
-  {
-    id: "6",
-    severity: "low",
-    title: "Minor updates to CMS reimbursement guidelines",
-    owner: "David Lee",
-    due: "Nov 5, 2025",
-    status: "completed",
-    sla: "Completed",
-  },
-  {
-    id: "7",
-    severity: "high",
-    title: "Real-world evidence publication impacts narrative",
-    owner: "Sarah Chen",
-    due: "Oct 28, 2025",
-    status: "in_progress",
-    sla: "On track",
-  },
-];
+// ── Severity badge ─────────────────────────────────────────────────
+function SeverityBadge({ severity }: { severity: "success" | "warn" | "danger" }) {
+  const cfg = SEVERITY_DISPLAY[severity];
+  return (
+    <Badge variant="outline" className={`text-xs px-1.5 py-0 border ${cfg.className}`}>
+      {cfg.label}
+    </Badge>
+  );
+}
 
-export function Alerts() {
-  const [severityFilter, setSeverityFilter] = useState<string[]>(["critical", "high", "medium", "low"]);
-  const [statusFilter, setStatusFilter] = useState<string[]>(["open", "in_progress", "completed"]);
-  const [sortField, setSortField] = useState<string>("severity");
-  const [sortDirection, setSortDirection] = useState<"asc" | "desc">("desc");
-  const [alertList, setAlertList] = useState(alerts);
+// ── Create rule dialog ─────────────────────────────────────────────
+interface CreateRuleForm {
+  name: string;
+  keywords: string;
+  severities: string[];
+  categories: string;
+}
 
-  const filteredAndSortedAlerts = useMemo(() => {
-    let filtered = alertList.filter(alert => {
-      return severityFilter.includes(alert.severity) && statusFilter.includes(alert.status);
-    });
+interface CreateRuleDialogProps {
+  open: boolean;
+  onClose: () => void;
+  onCreated: (alertsCreated: number) => void;
+}
 
-    filtered.sort((a, b) => {
-      const severityOrder = { critical: 4, high: 3, medium: 2, low: 1 };
-      
-      let compareValue = 0;
-      if (sortField === "severity") {
-        compareValue = severityOrder[a.severity as keyof typeof severityOrder] - severityOrder[b.severity as keyof typeof severityOrder];
-      } else if (sortField === "due") {
-        compareValue = new Date(a.due).getTime() - new Date(b.due).getTime();
-      } else if (sortField === "status") {
-        compareValue = a.status.localeCompare(b.status);
-      }
+function CreateRuleDialog({ open, onClose, onCreated }: CreateRuleDialogProps) {
+  const [form, setForm] = useState<CreateRuleForm>({
+    name: "",
+    keywords: "",
+    severities: [],
+    categories: "",
+  });
+  const [saving, setSaving] = useState(false);
 
-      return sortDirection === "desc" ? -compareValue : compareValue;
-    });
+  function toggleSeverity(sev: string) {
+    setForm((f) => ({
+      ...f,
+      severities: f.severities.includes(sev)
+        ? f.severities.filter((s) => s !== sev)
+        : [...f.severities, sev],
+    }));
+  }
 
-    return filtered;
-  }, [alertList, severityFilter, statusFilter, sortField, sortDirection]);
+  async function handleSubmit() {
+    if (!form.name.trim()) return;
+    setSaving(true);
+    try {
+      const keywords = form.keywords
+        .split(",")
+        .map((k) => k.trim())
+        .filter(Boolean);
+      const categories = form.categories
+        .split(",")
+        .map((c) => c.trim())
+        .filter(Boolean);
 
-  const activeFiltersCount = 
-    (severityFilter.length < 4 ? 1 : 0) +
-    (statusFilter.length < 3 ? 1 : 0);
+      const res = await api.post<{ data: AlertRuleApiRow; alertsCreated: number }>(
+        "/alert-rules",
+        { name: form.name.trim(), keywords, severities: form.severities, categories }
+      );
 
-  const clearFilters = () => {
-    setSeverityFilter(["critical", "high", "medium", "low"]);
-    setStatusFilter(["open", "in_progress", "completed"]);
-  };
-
-  const handleAssign = (id: string, assignee: string) => {
-    setAlertList(prev => prev.map(alert => 
-      alert.id === id ? { ...alert, owner: assignee } : alert
-    ));
-    toast.success(`Alert assigned to ${assignee}`);
-  };
-
-  const handleComplete = (id: string) => {
-    setAlertList(prev => prev.map(alert => 
-      alert.id === id ? { ...alert, status: "completed", sla: "Completed" } : alert
-    ));
-    toast.success("Alert marked as completed");
-  };
-
-  const handleDismiss = (id: string) => {
-    setAlertList(prev => prev.filter(alert => alert.id !== id));
-    toast.success("Alert dismissed");
-  };
-
-  const toggleSort = (field: string) => {
-    if (sortField === field) {
-      setSortDirection(prev => prev === "asc" ? "desc" : "asc");
-    } else {
-      setSortField(field);
-      setSortDirection("desc");
+      onCreated(res.alertsCreated);
+      setForm({ name: "", keywords: "", severities: [], categories: "" });
+      onClose();
+    } finally {
+      setSaving(false);
     }
-  };
-
-  const getSeverityBadge = (severity: string) => {
-    const configs = {
-      critical: { label: "Critical", className: "bg-[#E53935]/10 text-[#EF5350] border-[#E53935]/30 shadow-[0_0_10px_rgba(229,57,53,0.2)] font-medium" },
-      high: { label: "High", className: "bg-[#FB8C00]/10 text-[#FFA726] border-[#FB8C00]/30 shadow-[0_0_10px_rgba(251,140,0,0.2)] font-medium" },
-      medium: { label: "Medium", className: "bg-[#0072B1]/10 text-[#0072B1] border-[#0072B1]/30 shadow-[0_0_10px_rgba(0,114,177,0.2)] font-medium" },
-      low: { label: "Low", className: "bg-muted text-muted-foreground border-border font-medium" },
-    };
-    const config = configs[severity as keyof typeof configs];
-    return <Badge className={`${config.className} border`}>{config.label}</Badge>;
-  };
-
-  const getStatusBadge = (status: string) => {
-    const configs = {
-      open: { label: "Open", icon: AlertCircle, className: "bg-[#E53935]/10 text-[#EF5350] border-[#E53935]/30 font-medium" },
-      in_progress: { label: "In Progress", icon: Clock, className: "bg-[#FB8C00]/10 text-[#FFA726] border-[#FB8C00]/30 font-medium" },
-      completed: { label: "Completed", icon: CheckCircle, className: "bg-[#43A047]/10 text-[#66BB6A] border-[#43A047]/30 font-medium" },
-    };
-    const config = configs[status as keyof typeof configs];
-    const Icon = config.icon;
-    return (
-      <Badge variant="outline" className={config.className}>
-        <Icon className="h-3.5 w-3.5 mr-1" />
-        {config.label}
-      </Badge>
-    );
-  };
+  }
 
   return (
-    <div className="flex flex-col h-full">
-      <div className="p-4 md:p-6 border-b border-border/50 flex-shrink-0 bg-background-elevated" style={{ boxShadow: '0 2px 8px rgba(0, 0, 0, 0.2)' }}>
-        <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-3">
-          <div>
-            <h2 className="text-xl font-semibold text-gradient">Alerts & Tasks</h2>
-            <p className="text-sm text-muted-foreground mt-1">
-              Manage action items and escalations
+    <Dialog open={open} onOpenChange={(o) => { if (!o) onClose(); }}>
+      <DialogContent className="sm:max-w-md bg-card border-border/50">
+        <DialogHeader>
+          <DialogTitle className="text-gradient">Create Alert Rule</DialogTitle>
+        </DialogHeader>
+        <div className="space-y-4 py-2">
+          <div className="space-y-1.5">
+            <Label>Name <span className="text-red-400">*</span></Label>
+            <Input
+              placeholder="e.g. FDA Critical Signals"
+              value={form.name}
+              onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))}
+              onKeyDown={(e) => { if (e.key === "Enter") handleSubmit(); }}
+              autoFocus
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>Keywords <span className="text-muted-foreground text-xs">(match any)</span></Label>
+            <Input
+              placeholder="FDA, payer, Phase III, Teva"
+              value={form.keywords}
+              onChange={(e) => setForm((f) => ({ ...f, keywords: e.target.value }))}
+            />
+            <p className="text-xs text-muted-foreground/70">
+              Alerts fire when a signal title or summary contains any keyword
             </p>
           </div>
-          <div className="flex gap-2 flex-wrap">
-            {activeFiltersCount > 0 && (
-              <Button 
-                variant="ghost" 
-                size="sm" 
-                onClick={clearFilters}
-                className="text-muted-foreground hover:text-foreground font-medium"
-              >
-                <X className="h-3.5 w-3.5 mr-1" />
-                Clear ({activeFiltersCount})
-              </Button>
-            )}
-            
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <Button variant="outline" size="sm" className="transition-all hover:shadow-md hover:border-[#0072B1]/50 font-medium">
-                  <Filter className="h-4 w-4 sm:mr-2" />
-                  <span className="hidden sm:inline">Filter</span> {activeFiltersCount > 0 && `(${activeFiltersCount})`}
-                </Button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 bg-glass">
-                <DropdownMenuLabel>Severity</DropdownMenuLabel>
-                <DropdownMenuCheckboxItem
-                  checked={severityFilter.includes("critical")}
-                  onCheckedChange={(checked) =>
-                    setSeverityFilter(prev =>
-                      checked ? [...prev, "critical"] : prev.filter(s => s !== "critical")
-                    )
-                  }
-                >
-                  <span className="text-[#EF5350] font-medium">● Critical</span>
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem
-                  checked={severityFilter.includes("high")}
-                  onCheckedChange={(checked) =>
-                    setSeverityFilter(prev =>
-                      checked ? [...prev, "high"] : prev.filter(s => s !== "high")
-                    )
-                  }
-                >
-                  <span className="text-[#FFA726] font-medium">● High</span>
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem
-                  checked={severityFilter.includes("medium")}
-                  onCheckedChange={(checked) =>
-                    setSeverityFilter(prev =>
-                      checked ? [...prev, "medium"] : prev.filter(s => s !== "medium")
-                    )
-                  }
-                >
-                  <span className="text-[#0072B1] font-medium">● Medium</span>
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem
-                  checked={severityFilter.includes("low")}
-                  onCheckedChange={(checked) =>
-                    setSeverityFilter(prev =>
-                      checked ? [...prev, "low"] : prev.filter(s => s !== "low")
-                    )
-                  }
-                >
-                  Low
-                </DropdownMenuCheckboxItem>
-                
-                <DropdownMenuSeparator />
-                <DropdownMenuLabel>Status</DropdownMenuLabel>
-                <DropdownMenuCheckboxItem
-                  checked={statusFilter.includes("open")}
-                  onCheckedChange={(checked) =>
-                    setStatusFilter(prev =>
-                      checked ? [...prev, "open"] : prev.filter(s => s !== "open")
-                    )
-                  }
-                >
-                  Open
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem
-                  checked={statusFilter.includes("in_progress")}
-                  onCheckedChange={(checked) =>
-                    setStatusFilter(prev =>
-                      checked ? [...prev, "in_progress"] : prev.filter(s => s !== "in_progress")
-                    )
-                  }
-                >
-                  In Progress
-                </DropdownMenuCheckboxItem>
-                <DropdownMenuCheckboxItem
-                  checked={statusFilter.includes("completed")}
-                  onCheckedChange={(checked) =>
-                    setStatusFilter(prev =>
-                      checked ? [...prev, "completed"] : prev.filter(s => s !== "completed")
-                    )
-                  }
-                >
-                  Completed
-                </DropdownMenuCheckboxItem>
-              </DropdownMenuContent>
-            </DropdownMenu>
-            
-            <Button size="sm" className="bg-gradient-to-r from-[#0072B1] to-[#00BFA5] hover:shadow-lg transition-all font-medium whitespace-nowrap" style={{ boxShadow: '0 4px 12px rgba(0, 114, 177, 0.3)' }}>
-              Create Alert
-            </Button>
+
+          <div className="space-y-2">
+            <Label>Signal Severity <span className="text-muted-foreground text-xs">(match any)</span></Label>
+            <div className="space-y-2">
+              {(["danger", "warn", "success"] as const).map((sev) => (
+                <div key={sev} className="flex items-center gap-2">
+                  <Checkbox
+                    id={`sev-${sev}`}
+                    checked={form.severities.includes(sev)}
+                    onCheckedChange={() => toggleSeverity(sev)}
+                  />
+                  <label htmlFor={`sev-${sev}`} className="text-sm cursor-pointer">
+                    {SEVERITY_DISPLAY[sev].label}
+                  </label>
+                </div>
+              ))}
+            </div>
+            <p className="text-xs text-muted-foreground/70">Leave unchecked to match all severities</p>
+          </div>
+
+          <div className="space-y-1.5">
+            <Label>Categories <span className="text-muted-foreground text-xs">(match any)</span></Label>
+            <Input
+              placeholder="regulatory, payer, clinical"
+              value={form.categories}
+              onChange={(e) => setForm((f) => ({ ...f, categories: e.target.value }))}
+            />
+            <p className="text-xs text-muted-foreground/70">Leave blank to match all categories</p>
           </div>
         </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={onClose} disabled={saving}>Cancel</Button>
+          <Button
+            onClick={handleSubmit}
+            disabled={!form.name.trim() || saving}
+            className="bg-gradient-to-r from-[#0072B1] to-[#00BFA5] font-medium"
+          >
+            {saving && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+            Create Rule
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
 
-        {/* Summary Stats */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-3 md:gap-4 mt-6">
-          {[
-            { 
-              label: "Critical", 
-              count: alertList.filter(a => a.severity === "critical" && a.status !== "completed").length, 
-              color: "text-[#EF5350]", 
-              bg: "bg-[#E53935]/10", 
-              border: "border-[#E53935]/30" 
-            },
-            { 
-              label: "High", 
-              count: alertList.filter(a => a.severity === "high" && a.status !== "completed").length, 
-              color: "text-[#FFA726]", 
-              bg: "bg-[#FB8C00]/10", 
-              border: "border-[#FB8C00]/30" 
-            },
-            { 
-              label: "Open", 
-              count: alertList.filter(a => a.status === "open").length, 
-              color: "text-[#EF5350]", 
-              bg: "bg-[#E53935]/10", 
-              border: "border-[#E53935]/30" 
-            },
-            { 
-              label: "In Progress", 
-              count: alertList.filter(a => a.status === "in_progress").length, 
-              color: "text-[#FFA726]", 
-              bg: "bg-[#FB8C00]/10", 
-              border: "border-[#FB8C00]/30" 
-            },
-          ].map((stat, idx) => (
-            <div 
-              key={stat.label} 
-              className={`p-4 ${stat.bg} border ${stat.border} rounded-lg transition-all hover:scale-105 cursor-pointer animate-in fade-in slide-in-from-bottom-4`}
-              style={{ 
-                animationDelay: `${idx * 50}ms`, 
-                animationFillMode: 'backwards',
-                boxShadow: '0 2px 4px rgba(0, 0, 0, 0.3)'
-              }}
-            >
-              <div className="text-sm font-semibold text-muted-foreground tracking-wide uppercase">{stat.label}</div>
-              <div className={`text-3xl tabular-nums ${stat.color} mt-1`}>{stat.count}</div>
-            </div>
-          ))}
+// ── Main view ──────────────────────────────────────────────────────
+export function Alerts() {
+  const [activeTab, setActiveTab] = useState<"inbox" | "rules">("inbox");
+  const [showCreateDialog, setShowCreateDialog] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<string[]>(["unread", "read"]);
+  const [severityFilter, setSeverityFilter] = useState<string[]>([]);
+
+  const { alerts, isLoading: alertsLoading, error: alertsError, refetch: refetchAlerts } =
+    useAlerts({ status: statusFilter, severity: severityFilter.length ? severityFilter : undefined });
+
+  const { rules, isLoading: rulesLoading, error: rulesError, refetch: refetchRules } =
+    useAlertRules();
+
+  const unreadCount = alerts.filter((a) => a.status === "unread").length;
+  const dangerCount = alerts.filter((a) => a.signalSeverity === "danger").length;
+  const warnCount = alerts.filter((a) => a.signalSeverity === "warn").length;
+
+  function toggleStatus(s: string) {
+    setStatusFilter((prev) =>
+      prev.includes(s) ? prev.filter((x) => x !== s) : [...prev, s]
+    );
+  }
+
+  function toggleSeverityFilter(s: string) {
+    setSeverityFilter((prev) =>
+      prev.includes(s) ? prev.filter((x) => x !== s) : [...prev, s]
+    );
+  }
+
+  async function handleMarkRead(id: string) {
+    await api.patch(`/alerts/${id}/status`, { status: "read" });
+    refetchAlerts();
+  }
+
+  async function handleDismiss(id: string) {
+    await api.patch(`/alerts/${id}/status`, { status: "dismissed" });
+    refetchAlerts();
+    toast.success("Alert dismissed");
+  }
+
+  async function handleDeleteRule(id: string) {
+    await api.delete(`/alert-rules/${id}`);
+    refetchRules();
+    refetchAlerts();
+    toast.success("Rule deleted");
+  }
+
+  function handleRuleCreated(alertsCreated: number) {
+    refetchRules();
+    refetchAlerts();
+    setActiveTab("inbox");
+    toast.success(`Rule created — ${alertsCreated} alert${alertsCreated !== 1 ? "s" : ""} generated`);
+  }
+
+  return (
+    <div className="flex flex-col h-full overflow-hidden">
+      {/* Header */}
+      <div
+        className="p-4 md:p-6 border-b border-border/50 flex-shrink-0 bg-background-elevated flex items-center justify-between"
+        style={{ boxShadow: "0 2px 8px rgba(0,0,0,0.2)" }}
+      >
+        <div>
+          <h2 className="text-base font-semibold text-gradient">Alerts</h2>
+          <p className="text-xs text-muted-foreground mt-0.5">Automated signal monitoring</p>
         </div>
+        <Button
+          size="sm"
+          onClick={() => setShowCreateDialog(true)}
+          className="bg-gradient-to-r from-[#0072B1] to-[#00BFA5] h-8 px-3 text-xs font-medium"
+        >
+          <Plus className="h-3.5 w-3.5 mr-1.5" />
+          Create Rule
+        </Button>
       </div>
 
-      <div className="flex-1 overflow-y-auto bg-gradient-to-b from-background via-background to-background-section/30">
-        <div className="p-4 md:p-6">
-          <div className="bg-glass border border-border/50 rounded-lg overflow-hidden" style={{ boxShadow: '0 4px 8px -2px rgba(0, 0, 0, 0.4)' }}>
-            <div className="overflow-x-auto">
-              <Table>
-              <TableHeader>
-                <TableRow className="hover:bg-transparent border-border/50">
-                  <TableHead className="w-32">
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      onClick={() => toggleSort("severity")}
-                      className="h-8 px-2 hover:bg-transparent"
-                    >
-                      Severity
-                      <ArrowUpDown className="ml-1 h-3 w-3" />
-                    </Button>
-                  </TableHead>
-                  <TableHead>Alert</TableHead>
-                  <TableHead className="w-40">Owner</TableHead>
-                  <TableHead className="w-32">
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      onClick={() => toggleSort("due")}
-                      className="h-8 px-2 hover:bg-transparent"
-                    >
-                      Due Date
-                      <ArrowUpDown className="ml-1 h-3 w-3" />
-                    </Button>
-                  </TableHead>
-                  <TableHead className="w-32">
-                    <Button 
-                      variant="ghost" 
-                      size="sm" 
-                      onClick={() => toggleSort("status")}
-                      className="h-8 px-2 hover:bg-transparent"
-                    >
-                      Status
-                      <ArrowUpDown className="ml-1 h-3 w-3" />
-                    </Button>
-                  </TableHead>
-                  <TableHead className="w-32">SLA</TableHead>
-                  <TableHead className="w-40">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {filteredAndSortedAlerts.map((alert, idx) => (
-                  <TableRow 
-                    key={alert.id} 
-                    className="hover:bg-accent/50 transition-all border-border/30 animate-in fade-in slide-in-from-bottom-4"
-                    style={{ animationDelay: `${idx * 50}ms`, animationFillMode: 'backwards' }}
-                  >
-                  <TableCell>{getSeverityBadge(alert.severity)}</TableCell>
-                  <TableCell className="max-w-md">
-                    <div className="text-sm">{alert.title}</div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="text-sm">
-                      {alert.owner === "Unassigned" ? (
-                        <span className="text-muted-foreground">{alert.owner}</span>
-                      ) : (
-                        alert.owner
-                      )}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="text-sm">{alert.due}</div>
-                  </TableCell>
-                  <TableCell>{getStatusBadge(alert.status)}</TableCell>
-                  <TableCell>
-                    <div
-                      className={`text-xs ${
-                        alert.sla.includes("remaining")
-                          ? alert.sla.includes("4h")
-                            ? "text-red-400"
-                            : "text-amber-400"
-                          : "text-muted-foreground"
-                      }`}
-                    >
-                      {alert.sla}
-                    </div>
-                  </TableCell>
-                  <TableCell>
-                    <div className="flex gap-1">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="sm" className="hover:bg-primary/10">
-                            <UserPlus className="h-3 w-3" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent>
-                          <DropdownMenuItem onClick={() => handleAssign(alert.id, "You")}>Assign to me</DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleAssign(alert.id, "Sarah Chen")}>Sarah Chen</DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleAssign(alert.id, "Mike Johnson")}>Mike Johnson</DropdownMenuItem>
-                          <DropdownMenuItem onClick={() => handleAssign(alert.id, "Lisa Wang")}>Lisa Wang</DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
+      {/* Tabs */}
+      <Tabs
+        value={activeTab}
+        onValueChange={(v) => setActiveTab(v as "inbox" | "rules")}
+        className="flex-1 flex flex-col overflow-hidden"
+      >
+        <div className="px-4 md:px-6 pt-4 flex-shrink-0">
+          <TabsList className="bg-muted/40">
+            <TabsTrigger value="inbox" className="gap-1.5">
+              <Bell className="h-3.5 w-3.5" />
+              Inbox
+              {unreadCount > 0 && (
+                <Badge className="h-4 min-w-4 px-1 text-xs bg-[#0072B1] text-white ml-0.5">
+                  {unreadCount}
+                </Badge>
+              )}
+            </TabsTrigger>
+            <TabsTrigger value="rules" className="gap-1.5">
+              <ShieldAlert className="h-3.5 w-3.5" />
+              Rules
+              <Badge variant="secondary" className="h-4 min-w-4 px-1 text-xs ml-0.5">
+                {rules.length}
+              </Badge>
+            </TabsTrigger>
+          </TabsList>
+        </div>
 
-                      {alert.status !== "completed" && (
-                        <Button 
-                          variant="ghost" 
+        {/* Inbox */}
+        <TabsContent value="inbox" className="flex-1 flex flex-col overflow-hidden mt-0">
+          <div className="px-4 md:px-6 py-3 flex-shrink-0 space-y-3">
+            {/* Stat cards */}
+            <div className="grid grid-cols-3 gap-3">
+              <Card className="p-3 border border-border/50 bg-card/60">
+                <p className="text-xs text-muted-foreground mb-1">Unread</p>
+                <p className="text-xl font-bold text-[#0072B1]">{unreadCount}</p>
+              </Card>
+              <Card className="p-3 border border-border/50 bg-card/60">
+                <p className="text-xs text-muted-foreground mb-1">Critical</p>
+                <p className="text-xl font-bold text-red-400">{dangerCount}</p>
+              </Card>
+              <Card className="p-3 border border-border/50 bg-card/60">
+                <p className="text-xs text-muted-foreground mb-1">Warning</p>
+                <p className="text-xl font-bold text-amber-400">{warnCount}</p>
+              </Card>
+            </div>
+
+            {/* Filters */}
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="text-xs text-muted-foreground">Status:</span>
+              {(["unread", "read", "dismissed"] as const).map((s) => (
+                <button
+                  key={s}
+                  onClick={() => toggleStatus(s)}
+                  className={`text-xs px-2 py-0.5 rounded-full border transition-colors capitalize ${
+                    statusFilter.includes(s)
+                      ? "bg-[#0072B1]/20 border-[#0072B1]/50 text-[#0072B1]"
+                      : "border-border/40 text-muted-foreground hover:border-border"
+                  }`}
+                >
+                  {s}
+                </button>
+              ))}
+              <span className="text-xs text-muted-foreground ml-2">Severity:</span>
+              {(["danger", "warn", "success"] as const).map((sev) => (
+                <button
+                  key={sev}
+                  onClick={() => toggleSeverityFilter(sev)}
+                  className={`text-xs px-2 py-0.5 rounded-full border transition-colors ${
+                    severityFilter.includes(sev)
+                      ? `${SEVERITY_DISPLAY[sev].className}`
+                      : "border-border/40 text-muted-foreground hover:border-border"
+                  }`}
+                >
+                  {SEVERITY_DISPLAY[sev].label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <ScrollArea className="flex-1">
+            <div className="px-4 md:px-6 pb-6 space-y-2">
+              {alertsLoading ? (
+                <div className="flex items-center justify-center py-16">
+                  <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                </div>
+              ) : alertsError ? (
+                <div className="text-center py-12">
+                  <AlertCircle className="h-6 w-6 text-red-400 mx-auto mb-2" />
+                  <p className="text-sm text-muted-foreground">{alertsError}</p>
+                  <Button variant="link" size="sm" onClick={refetchAlerts} className="mt-1">Retry</Button>
+                </div>
+              ) : alerts.length === 0 ? (
+                <div className="text-center py-16">
+                  <BellOff className="h-12 w-12 text-muted-foreground/20 mx-auto mb-3" />
+                  <p className="text-sm text-muted-foreground">No alerts match your filters</p>
+                  <p className="text-xs text-muted-foreground/60 mt-1">
+                    Create a rule to start monitoring signals
+                  </p>
+                </div>
+              ) : (
+                alerts.map((alert) => (
+                  <div
+                    key={alert.id}
+                    className={`flex items-start gap-3 p-3 rounded-lg border bg-card/60 transition-colors ${
+                      alert.status === "unread"
+                        ? "border-l-2 border-l-[#0072B1] border-border/30"
+                        : "border-border/20 opacity-75"
+                    }`}
+                  >
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap mb-1">
+                        <SeverityBadge severity={alert.signalSeverity} />
+                        <span className="text-xs text-muted-foreground">Rule: {alert.ruleName}</span>
+                        <span className="text-xs text-muted-foreground tabular-nums ml-auto">{alert.time}</span>
+                      </div>
+                      <p className="text-sm font-medium leading-snug">{alert.signalTitle}</p>
+                    </div>
+                    <div className="flex items-center gap-1 flex-shrink-0">
+                      {alert.status === "unread" && (
+                        <Button
+                          variant="ghost"
                           size="sm"
-                          onClick={() => handleComplete(alert.id)}
-                          className="hover:bg-emerald-500/10 hover:text-emerald-400"
+                          onClick={() => handleMarkRead(alert.id)}
+                          className="h-7 w-7 p-0 text-muted-foreground hover:text-[#0072B1]"
+                          title="Mark as read"
                         >
-                          <CheckCircle className="h-3 w-3" />
+                          <Eye className="h-3.5 w-3.5" />
                         </Button>
                       )}
-                      
-                      <Button 
-                        variant="ghost" 
+                      <Button
+                        variant="ghost"
                         size="sm"
                         onClick={() => handleDismiss(alert.id)}
-                        className="hover:bg-red-500/10 hover:text-red-400"
+                        className="h-7 w-7 p-0 text-muted-foreground hover:text-red-400"
+                        title="Dismiss"
                       >
-                        <X className="h-3 w-3" />
+                        <X className="h-3.5 w-3.5" />
                       </Button>
-
-                      {false && (
-                        <Button variant="ghost" size="sm">
-                          <CheckCircle className="h-3 w-3" />
-                        </Button>
-                      )}
                     </div>
-                  </TableCell>
-                </TableRow>
-              ))}
-                </TableBody>
-              </Table>
+                  </div>
+                ))
+              )}
             </div>
-          </div>
-        </div>
-      </div>
+          </ScrollArea>
+        </TabsContent>
+
+        {/* Rules */}
+        <TabsContent value="rules" className="flex-1 flex flex-col overflow-hidden mt-0">
+          <ScrollArea className="flex-1">
+            <div className="px-4 md:px-6 py-4 space-y-3">
+              {rulesLoading ? (
+                <div className="flex items-center justify-center py-16">
+                  <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+                </div>
+              ) : rulesError ? (
+                <div className="text-center py-12">
+                  <AlertCircle className="h-6 w-6 text-red-400 mx-auto mb-2" />
+                  <p className="text-sm text-muted-foreground">{rulesError}</p>
+                  <Button variant="link" size="sm" onClick={refetchRules} className="mt-1">Retry</Button>
+                </div>
+              ) : rules.length === 0 ? (
+                <div className="text-center py-16">
+                  <ShieldAlert className="h-12 w-12 text-muted-foreground/20 mx-auto mb-3" />
+                  <p className="text-sm text-muted-foreground">No alert rules yet</p>
+                  <p className="text-xs text-muted-foreground/60 mt-1">
+                    Create a rule to automatically monitor signals
+                  </p>
+                  <Button
+                    size="sm"
+                    onClick={() => setShowCreateDialog(true)}
+                    className="mt-3 bg-gradient-to-r from-[#0072B1] to-[#00BFA5] text-xs"
+                  >
+                    <Plus className="h-3.5 w-3.5 mr-1.5" />
+                    Create First Rule
+                  </Button>
+                </div>
+              ) : (
+                rules.map((rule) => (
+                  <Card key={rule.id} className="p-4 border border-border/50 bg-card/80">
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex-1 min-w-0">
+                        <h4 className="text-sm font-semibold mb-2">{rule.name}</h4>
+                        <div className="flex flex-wrap gap-1.5">
+                          {rule.keywords.map((kw) => (
+                            <Badge key={kw} variant="secondary" className="text-xs px-1.5 py-0 h-5">
+                              {kw}
+                            </Badge>
+                          ))}
+                          {rule.severities.map((sev) => (
+                            <Badge
+                              key={sev}
+                              variant="outline"
+                              className={`text-xs px-1.5 py-0 h-5 border ${SEVERITY_DISPLAY[sev as "success" | "warn" | "danger"].className}`}
+                            >
+                              {SEVERITY_DISPLAY[sev as "success" | "warn" | "danger"].label}
+                            </Badge>
+                          ))}
+                          {rule.categories.map((cat) => (
+                            <Badge key={cat} variant="outline" className="text-xs px-1.5 py-0 h-5 border-border/50 text-muted-foreground">
+                              {cat}
+                            </Badge>
+                          ))}
+                          {rule.keywords.length === 0 && rule.severities.length === 0 && rule.categories.length === 0 && (
+                            <span className="text-xs text-muted-foreground italic">Matches all signals</span>
+                          )}
+                        </div>
+                        {rule.lastEvaluated && (
+                          <p className="text-xs text-muted-foreground/60 mt-2">
+                            Last evaluated: {new Date(rule.lastEvaluated).toLocaleString()}
+                          </p>
+                        )}
+                      </div>
+                      <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => handleDeleteRule(rule.id)}
+                        className="h-7 w-7 p-0 text-muted-foreground hover:text-red-400 flex-shrink-0"
+                        title="Delete rule"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </div>
+                  </Card>
+                ))
+              )}
+            </div>
+          </ScrollArea>
+        </TabsContent>
+      </Tabs>
+
+      <CreateRuleDialog
+        open={showCreateDialog}
+        onClose={() => setShowCreateDialog(false)}
+        onCreated={handleRuleCreated}
+      />
     </div>
   );
 }

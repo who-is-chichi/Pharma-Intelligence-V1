@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { PageLoadingState } from "../PageLoadingState";
 import { Card } from "../ui/card";
 import { Button } from "../ui/button";
 import { Slider } from "../ui/slider";
@@ -40,10 +41,20 @@ const heatmapData = [
 ];
 
 export function ScenarioLab() {
+  const [isLoading, setIsLoading] = useState(true);
   const [priceChange, setPriceChange] = useState([0]);
   const [launchDelay, setLaunchDelay] = useState([0]);
   const [labelExpansion, setLabelExpansion] = useState(false);
   const [coverageChange, setCoverageChange] = useState([0]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLoading(false), 600);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (isLoading) {
+    return <PageLoadingState variant="chart" />;
+  }
 
   // Calculate KPIs based on scenario inputs
   const baselineRevenue = 1240; // $M
@@ -57,7 +68,7 @@ export function ScenarioLab() {
     (coverageChange[0] * 6); // Coverage changes impact revenue
   
   const scenarioRevenue = baselineRevenue + revenueImpact;
-  const revenueTrend = revenueImpact > 0 ? "up" as const : revenueImpact < 0 ? "down" as const : "flat" as const;
+  const revenueTrend = revenueImpact > 0 ? "up" as const : revenueImpact < 0 ? "down" as const : "neutral" as const;
   
   const shareImpact = 
     (priceChange[0] * -0.3) + // Price increases reduce share
@@ -66,7 +77,7 @@ export function ScenarioLab() {
     (coverageChange[0] * 0.4); // Coverage improvements increase share
   
   const scenarioShare = Math.max(0, Math.min(100, baselineShare + shareImpact));
-  const shareTrend = shareImpact > 0 ? "up" as const : shareImpact < 0 ? "down" as const : "flat" as const;
+  const shareTrend = shareImpact > 0 ? "up" as const : shareImpact < 0 ? "down" as const : "neutral" as const;
   
   const accessImpact = 
     (priceChange[0] * -0.8) + // Price increases reduce access
@@ -75,7 +86,7 @@ export function ScenarioLab() {
     (coverageChange[0] * 1.5); // Coverage changes impact access directly
   
   const scenarioAccess = Math.max(0, Math.min(100, baselineAccess + accessImpact));
-  const accessTrend = accessImpact > 0 ? "up" as const : accessImpact < 0 ? "down" as const : "flat" as const;
+  const accessTrend = accessImpact > 0 ? "up" as const : accessImpact < 0 ? "down" as const : "neutral" as const;
 
   const handleReset = () => {
     setPriceChange([0]);

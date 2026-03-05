@@ -1,3 +1,5 @@
+import { useState, useEffect } from "react";
+import { PageLoadingState } from "../PageLoadingState";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import { Card } from "../ui/card";
 import { Badge } from "../ui/badge";
@@ -29,6 +31,17 @@ const shareOfVoiceMetrics = [
 ];
 
 export function Benchmarks() {
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLoading(false), 600);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (isLoading) {
+    return <PageLoadingState variant="mixed" />;
+  }
+
   return (
     <div className="flex flex-col h-full">
       {/* Summary KPIs */}

@@ -1,173 +1,65 @@
-import { useState, useMemo } from "react";
+import { useState, useEffect } from "react";
 import { InsightCard } from "../InsightCard";
 import { KPIStrip } from "../KPIStrip";
 import { LoadingProgress } from "../LoadingProgress";
 import { Button } from "../ui/button";
-import { Filter, RefreshCw, X } from "lucide-react";
+import { Filter, RefreshCw, X, AlertCircle, FolderPlus, Check, Loader2 } from "lucide-react";
 import { ScrollArea } from "../ui/scroll-area";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerDescription } from "../ui/drawer";
 import { Badge } from "../ui/badge";
 import { Separator } from "../ui/separator";
-import { 
-  DropdownMenu, 
-  DropdownMenuContent, 
-  DropdownMenuLabel, 
-  DropdownMenuSeparator, 
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
   DropdownMenuCheckboxItem,
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
-  DropdownMenuTrigger 
+  DropdownMenuTrigger,
+  DropdownMenuItem,
 } from "../ui/dropdown-menu";
-
-const mockSignals = [
-  {
-    id: "1",
-    title: "Competitor B announces accelerated Phase III enrollment",
-    summary: "Enrollment completed 6 months ahead of schedule with N=847. FDA fast-track designation granted. Potential market entry Q2 2026.",
-    impact: {
-      metric: "Share",
-      delta: "−3–5pts",
-      impact: "$120–180M risk",
-      trend: "down" as const,
-      severity: "danger" as const,
-    },
-    confidence: 0.82,
-    sources: [
-      { domain: "clinicaltrials.gov", type: "document" as const },
-      { domain: "Reuters", type: "article" as const },
-    ],
-    time: "12m ago",
-  },
-  {
-    id: "2",
-    title: "CMS draft coverage decision favors expanded indications",
-    summary: "Proposed NCD includes 2L and 3L use for our TA. Public comment period closes Nov 15. Final decision expected Q1 2026.",
-    impact: {
-      metric: "Access",
-      delta: "+12–18pts",
-      impact: "$240–320M upside",
-      trend: "up" as const,
-      severity: "success" as const,
-    },
-    confidence: 0.71,
-    sources: [
-      { domain: "CMS.gov", type: "document" as const },
-      { domain: "Fierce Pharma", type: "article" as const },
-    ],
-    time: "2h ago",
-  },
-  {
-    id: "3",
-    title: "KOL sentiment shift detected across oncology conferences",
-    summary: "Analysis of 34 presentations at ESMO shows 28% increase in mentions of efficacy concerns for Drug A vs. safety profile emphasis.",
-    impact: {
-      metric: "Share",
-      delta: "−1–2pts",
-      impact: "$45–70M risk",
-      trend: "down" as const,
-      severity: "warn" as const,
-    },
-    confidence: 0.65,
-    sources: [
-      { domain: "ESMO 2025", type: "document" as const },
-      { domain: "Medscape", type: "article" as const },
-      { domain: "Twitter/X", type: "social" as const },
-    ],
-    time: "1d ago",
-  },
-  {
-    id: "4",
-    title: "Major payer (Anthem) adds prior auth requirement",
-    summary: "Effective Jan 1, 2026 for all 1L indications. Step therapy mandates generic alternative trial. Appeal pathway requires biomarker test.",
-    impact: {
-      metric: "Access",
-      delta: "−8–12pts",
-      impact: "$95–140M risk",
-      trend: "down" as const,
-      severity: "danger" as const,
-    },
-    confidence: 0.88,
-    sources: [
-      { domain: "Anthem policy portal", type: "document" as const },
-      { domain: "MM&M", type: "article" as const },
-    ],
-    time: "4h ago",
-  },
-  {
-    id: "5",
-    title: "Positive real-world evidence from EU registries published",
-    summary: "N=2,340 patient cohort shows 18% better progression-free survival vs. standard of care. Data supports expanded label application.",
-    impact: {
-      metric: "Share",
-      delta: "+2–4pts",
-      impact: "$80–120M upside",
-      trend: "up" as const,
-      severity: "success" as const,
-    },
-    confidence: 0.76,
-    sources: [
-      { domain: "The Lancet", type: "article" as const },
-      { domain: "EMA", type: "document" as const },
-    ],
-    time: "6h ago",
-  },
-];
+import { useSignals } from "../../hooks/useSignals";
+import { useDossiers } from "../../hooks/useDossiers";
+import { api } from "../../lib/api/client";
 
 export function SignalsFeed() {
   const [selectedSignal, setSelectedSignal] = useState<string | null>(null);
-  const [isLoading, setIsLoading] = useState(false);
-  
+
   // Filter states
   const [impactFilter, setImpactFilter] = useState<string[]>(["success", "warn", "danger"]);
   const [metricFilter, setMetricFilter] = useState<string[]>(["Share", "Access"]);
-  const [timeRange, setTimeRange] = useState<string>("all");
-  const [sortBy, setSortBy] = useState<string>("time");
+  const [sortBy, setSortBy] = useState<"time" | "confidence">("time");
+  const [page, setPage] = useState(1);
+  const PAGE_SIZE = 10;
 
-  const handleRefresh = () => {
-    setIsLoading(true);
-    setTimeout(() => setIsLoading(false), 1000);
-  };
+  const { signals, isLoading, error, total, refetch } = useSignals({
+    severity: impactFilter.length < 3 ? impactFilter : undefined,
+    metric: metricFilter.length < 2 ? metricFilter : undefined,
+    sort: sortBy,
+    page,
+    pageSize: PAGE_SIZE,
+  });
 
-  // Filter and sort signals
-  const filteredSignals = useMemo(() => {
-    let filtered = mockSignals.filter(signal => {
-      // Impact filter
-      if (!impactFilter.includes(signal.impact.severity)) return false;
-      
-      // Metric filter
-      if (!metricFilter.includes(signal.impact.metric)) return false;
-      
-      // Time range filter
-      if (timeRange !== "all") {
-        const timeValue = signal.time;
-        if (timeRange === "recent" && !timeValue.includes("h") && !timeValue.includes("m")) return false;
-        if (timeRange === "today" && timeValue.includes("d")) return false;
-      }
-      
-      return true;
-    });
+  // Reset to page 1 when filters change
+  useEffect(() => {
+    setPage(1);
+  }, [impactFilter.join(","), metricFilter.join(","), sortBy]);
 
-    // Sort signals
-    if (sortBy === "impact") {
-      filtered = [...filtered].sort((a, b) => b.confidence - a.confidence);
-    } else if (sortBy === "confidence") {
-      filtered = [...filtered].sort((a, b) => b.confidence - a.confidence);
-    }
+  const { dossiers } = useDossiers();
+  const [addingToDossier, setAddingToDossier] = useState<string | null>(null); // dossier id being added to
+  const [addedDossiers, setAddedDossiers] = useState<Set<string>>(new Set()); // tracks successful adds for current open signal
 
-    return filtered;
-  }, [impactFilter, metricFilter, timeRange, sortBy]);
-
-  const activeFiltersCount = 
+  const activeFiltersCount =
     (impactFilter.length < 3 ? 1 : 0) +
     (metricFilter.length < 2 ? 1 : 0) +
-    (timeRange !== "all" ? 1 : 0) +
     (sortBy !== "time" ? 1 : 0);
 
   const clearFilters = () => {
     setImpactFilter(["success", "warn", "danger"]);
     setMetricFilter(["Share", "Access"]);
-    setTimeRange("all");
     setSortBy("time");
+    setPage(1);
   };
 
   return (
@@ -190,9 +82,9 @@ export function SignalsFeed() {
         </div>
         <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap">
           {activeFiltersCount > 0 && (
-            <Button 
-              variant="ghost" 
-              size="sm" 
+            <Button
+              variant="ghost"
+              size="sm"
               onClick={clearFilters}
               className="text-muted-foreground hover:text-foreground text-xs sm:text-sm px-2 sm:px-3"
             >
@@ -200,7 +92,7 @@ export function SignalsFeed() {
               Clear ({activeFiltersCount})
             </Button>
           )}
-          
+
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" size="sm" className="transition-all hover:shadow-md hover:border-[#0072B1]/50 text-xs sm:text-sm px-2 sm:px-3 font-medium">
@@ -240,7 +132,7 @@ export function SignalsFeed() {
               >
                 <span className="text-red-400">● Danger</span>
               </DropdownMenuCheckboxItem>
-              
+
               <DropdownMenuSeparator />
               <DropdownMenuLabel>Metric Type</DropdownMenuLabel>
               <DropdownMenuCheckboxItem
@@ -263,29 +155,20 @@ export function SignalsFeed() {
               >
                 Market Access
               </DropdownMenuCheckboxItem>
-              
-              <DropdownMenuSeparator />
-              <DropdownMenuLabel>Time Range</DropdownMenuLabel>
-              <DropdownMenuRadioGroup value={timeRange} onValueChange={setTimeRange}>
-                <DropdownMenuRadioItem value="all">All time</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="recent">Last 24 hours</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="today">Last hour</DropdownMenuRadioItem>
-              </DropdownMenuRadioGroup>
-              
+
               <DropdownMenuSeparator />
               <DropdownMenuLabel>Sort By</DropdownMenuLabel>
-              <DropdownMenuRadioGroup value={sortBy} onValueChange={setSortBy}>
+              <DropdownMenuRadioGroup value={sortBy} onValueChange={(v) => setSortBy(v as "time" | "confidence")}>
                 <DropdownMenuRadioItem value="time">Most Recent</DropdownMenuRadioItem>
                 <DropdownMenuRadioItem value="confidence">Confidence</DropdownMenuRadioItem>
-                <DropdownMenuRadioItem value="impact">Impact</DropdownMenuRadioItem>
               </DropdownMenuRadioGroup>
             </DropdownMenuContent>
           </DropdownMenu>
-          
+
           <Button
             variant="outline"
             size="sm"
-            onClick={handleRefresh}
+            onClick={refetch}
             disabled={isLoading}
             className="transition-all hover:shadow-md hover:border-[#0072B1]/50 text-xs sm:text-sm px-2 sm:px-3 font-medium"
           >
@@ -298,7 +181,15 @@ export function SignalsFeed() {
       {/* Feed */}
       <div className="flex-1 overflow-y-auto bg-gradient-to-b from-background via-background to-background-section/30">
         <div className="p-4 md:p-6 space-y-4 max-w-5xl">
-          {filteredSignals.length === 0 ? (
+          {error ? (
+            <div className="text-center py-12">
+              <AlertCircle className="h-8 w-8 text-red-400 mx-auto mb-3" />
+              <p className="text-muted-foreground">{error}</p>
+              <Button variant="link" onClick={refetch} className="mt-2">
+                Try again
+              </Button>
+            </div>
+          ) : signals.length === 0 && !isLoading ? (
             <div className="text-center py-12">
               <p className="text-muted-foreground">No signals match your filters</p>
               <Button variant="link" onClick={clearFilters} className="mt-2">
@@ -307,28 +198,53 @@ export function SignalsFeed() {
             </div>
           ) : (
             <>
-              <div className="text-xs text-muted-foreground mb-4">
-                Showing {filteredSignals.length} of {mockSignals.length} signals
-              </div>
-              {filteredSignals.map((signal, idx) => (
-                <div 
+              {!isLoading && (
+                <div className="text-xs text-muted-foreground mb-4">
+                  Showing {signals.length} of {total} signals
+                </div>
+              )}
+              {signals.map((signal, idx) => (
+                <div
                   key={signal.id}
                   className="animate-in fade-in slide-in-from-bottom-4"
                   style={{ animationDelay: `${idx * 50}ms`, animationFillMode: 'backwards' }}
                 >
                   <InsightCard
-                    {...signal}
+                    id={signal.id}
+                    title={signal.title}
+                    summary={signal.summary}
+                    impact={signal.impact}
+                    confidence={signal.confidence}
+                    sources={signal.sources}
+                    time={signal.time}
                     onClick={() => setSelectedSignal(signal.id)}
                   />
                 </div>
               ))}
+              {signals.length < total && !isLoading && (
+                <div className="flex justify-center pt-2">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setPage((p) => p + 1)}
+                    className="hover:border-[#0072B1]/50"
+                  >
+                    Load more
+                  </Button>
+                </div>
+              )}
+              {isLoading && page > 1 && (
+                <div className="flex justify-center pt-2">
+                  <Loader2 className="h-5 w-5 animate-spin text-muted-foreground" />
+                </div>
+              )}
             </>
           )}
         </div>
       </div>
 
       {/* Drawer with glass morphism */}
-      <Drawer open={!!selectedSignal} onOpenChange={() => setSelectedSignal(null)}>
+      <Drawer open={!!selectedSignal} onOpenChange={(open) => { if (!open) { setSelectedSignal(null); setAddedDossiers(new Set()); } }}>
         <DrawerContent className="h-[85vh] bg-glass border-t border-border/50">
           <div className="mx-auto w-full max-w-3xl">
             <DrawerHeader className="border-b border-border/50">
@@ -337,9 +253,68 @@ export function SignalsFeed() {
                 Complete cluster analysis and recommended actions
               </DrawerDescription>
             </DrawerHeader>
-            
+
             <ScrollArea className="h-[calc(85vh-120px)] px-6">
               <div className="space-y-6 pb-6">
+                {/* Signal detail from selected */}
+                {selectedSignal && (() => {
+                  const signal = signals.find(s => s.id === selectedSignal);
+                  return signal ? (
+                    <div className="pt-4">
+                      <h3 className="text-base font-medium mb-2">{signal.title}</h3>
+                      <p className="text-sm text-muted-foreground mb-4">{signal.summary}</p>
+                      <div className="flex flex-wrap gap-2 mb-4">
+                        {signal.sources.map((src, i) => (
+                          <Badge key={i} variant="secondary" className="text-xs">
+                            {src.domain}
+                          </Badge>
+                        ))}
+                      </div>
+                      {/* Add to Dossier */}
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button variant="outline" size="sm" className="hover:border-[#0072B1]/50">
+                            <FolderPlus className="h-4 w-4 mr-2" />
+                            Add to Dossier
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="start" className="w-56">
+                          {dossiers.length === 0 ? (
+                            <DropdownMenuItem disabled className="text-muted-foreground text-xs">
+                              No dossiers yet — create one first
+                            </DropdownMenuItem>
+                          ) : (
+                            dossiers.map((d) => (
+                              <DropdownMenuItem
+                                key={d.id}
+                                disabled={addingToDossier === d.id || addedDossiers.has(d.id)}
+                                onSelect={async (e) => {
+                                  e.preventDefault();
+                                  setAddingToDossier(d.id);
+                                  try {
+                                    await api.post(`/dossiers/${d.id}/signals`, { signalId: selectedSignal });
+                                    setAddedDossiers((prev) => new Set(prev).add(d.id));
+                                  } finally {
+                                    setAddingToDossier(null);
+                                  }
+                                }}
+                              >
+                                <div className="flex items-center justify-between w-full gap-2">
+                                  <span className="truncate">{d.name}</span>
+                                  {addingToDossier === d.id && <Loader2 className="h-3 w-3 animate-spin flex-shrink-0" />}
+                                  {addedDossiers.has(d.id) && <Check className="h-3 w-3 text-emerald-400 flex-shrink-0" />}
+                                </div>
+                              </DropdownMenuItem>
+                            ))
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
+                    </div>
+                  ) : null;
+                })()}
+
+                <Separator />
+
                 {/* Timeline */}
                 <div>
                   <h3 className="mb-4">Event Timeline</h3>

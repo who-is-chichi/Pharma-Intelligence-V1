@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { PageLoadingState } from "../PageLoadingState";
 import { Card } from "../ui/card";
 import { Button } from "../ui/button";
 import { Badge } from "../ui/badge";
@@ -11,8 +12,18 @@ import { CreditCard, Download, CheckCircle2, Zap, Building2, Users, TrendingUp, 
 import { toast } from "sonner@2.0.3";
 
 export function Billing() {
+  const [isLoading, setIsLoading] = useState(true);
   const [currentPlan, setCurrentPlan] = useState("enterprise");
   const [isUpgradeOpen, setIsUpgradeOpen] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLoading(false), 600);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (isLoading) {
+    return <PageLoadingState variant="cards" />;
+  }
 
   const handleDownloadInvoice = (invoiceId: string) => {
     toast.success(`Downloading invoice ${invoiceId}...`);

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { PageLoadingState } from "../PageLoadingState";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "../ui/tabs";
 import { Card } from "../ui/card";
 import { Button } from "../ui/button";
@@ -11,19 +12,28 @@ import { Plus, Trash2, Edit } from "lucide-react";
 import { ScrollArea } from "../ui/scroll-area";
 
 export function Settings() {
+  const [isLoading, setIsLoading] = useState(true);
   const [sources, setSources] = useState([
     { id: "1", name: "ClinicalTrials.gov", type: "API", status: "active", lastSync: "2m ago" },
     { id: "2", name: "FDA CDER", type: "RSS", status: "active", lastSync: "15m ago" },
     { id: "3", name: "Reuters Health", type: "Web Scraping", status: "active", lastSync: "1h ago" },
     { id: "4", name: "Medscape", type: "API", status: "error", lastSync: "Failed" },
   ]);
-
   const [alertRules, setAlertRules] = useState([
     { id: "1", category: "Competitive Launch", threshold: "Any", delivery: "Slack + Email", cadence: "Immediate" },
     { id: "2", category: "Payer Policy", threshold: "Major changes", delivery: "Email", cadence: "Daily digest" },
     { id: "3", category: "Clinical Data", threshold: "Phase III+", delivery: "Slack", cadence: "Immediate" },
     { id: "4", category: "Market Share", threshold: "> 2pts change", delivery: "Slack + Email", cadence: "Weekly digest" },
   ]);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLoading(false), 600);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (isLoading) {
+    return <PageLoadingState variant="table" />;
+  }
 
   return (
     <div className="flex flex-col h-full">

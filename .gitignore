@@ -43,3 +43,15 @@ coverage/
 
 # OS
 Thumbs.db
+
+# SQLite database files
+server/data/
+
+# Server environment
+server/.env
+
+# Firebase service account key
+server/service-account.json
+
+# Claude AI session data
+.claude/

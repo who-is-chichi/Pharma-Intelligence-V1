@@ -6,10 +6,9 @@ import { useNavigate, useLocation } from "react-router-dom";
 
 interface AppLayoutProps {
   children: React.ReactNode;
-  onLogout: () => void;
 }
 
-export function AppLayout({ children, onLogout }: AppLayoutProps) {
+export function AppLayout({ children }: AppLayoutProps) {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isMobile, setIsMobile] = useState(false);
   const navigate = useNavigate();
@@ -85,12 +84,11 @@ export function AppLayout({ children, onLogout }: AppLayoutProps) {
       {/* Main Content */}
       <div className="flex-1 flex flex-col min-w-0">
         {/* Top Bar */}
-        <TopBar 
-          currentView={currentView} 
+        <TopBar
+          currentView={currentView}
           onViewChange={handleViewChange}
           isMobile={isMobile}
           onMobileMenuToggle={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-          onLogout={onLogout}
         />
 
         {/* View Content */}

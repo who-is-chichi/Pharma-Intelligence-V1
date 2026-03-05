@@ -1,3 +1,5 @@
+import { useState, useEffect } from "react";
+import { PageLoadingState } from "../PageLoadingState";
 import { Card } from "../ui/card";
 import { Button } from "../ui/button";
 import { Badge } from "../ui/badge";
@@ -86,6 +88,17 @@ const sourceIcons: Record<string, string> = {
 };
 
 export function DashboardExecutive() {
+  const [isLoading, setIsLoading] = useState(true);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLoading(false), 600);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (isLoading) {
+    return <PageLoadingState variant="mixed" />;
+  }
+
   return (
     <div className="flex flex-col h-full">
       {/* Header */}

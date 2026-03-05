@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { useAuth } from "../hooks/useAuth";
 import { Search, Calendar, ChevronDown, Menu } from "lucide-react";
 import { Button } from "./ui/button";
 import { Input } from "./ui/input";
@@ -20,10 +21,10 @@ interface TopBarProps {
   onViewChange?: (view: string) => void;
   isMobile?: boolean;
   onMobileMenuToggle?: () => void;
-  onLogout?: () => void;
 }
 
-export function TopBar({ currentView, onViewChange, isMobile, onMobileMenuToggle, onLogout }: TopBarProps = {}) {
+export function TopBar({ currentView, onViewChange, isMobile, onMobileMenuToggle }: TopBarProps = {}) {
+  const { logout } = useAuth();
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const [dateRange, setDateRange] = useState("30");
@@ -192,7 +193,7 @@ export function TopBar({ currentView, onViewChange, isMobile, onMobileMenuToggle
             <DropdownMenuItem onClick={() => onViewChange?.("team-settings")}>Team Settings</DropdownMenuItem>
             <DropdownMenuItem onClick={() => onViewChange?.("billing")}>Billing</DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem onClick={onLogout} className="text-red-400 focus:text-red-400 focus:bg-red-500/10">
+            <DropdownMenuItem onClick={logout} className="text-red-400 focus:text-red-400 focus:bg-red-500/10">
               Log out
             </DropdownMenuItem>
           </DropdownMenuContent>

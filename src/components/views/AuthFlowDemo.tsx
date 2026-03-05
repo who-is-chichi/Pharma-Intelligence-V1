@@ -213,26 +213,15 @@ export function AuthFlowDemo() {
 
       {/* Flow Content */}
       {currentFlow === "auth" && (
-        <Auth 
-          onAuthSuccess={() => setCurrentFlow("selector")}
-          onForgotPassword={() => setCurrentFlow("password-reset")}
-        />
+        <Auth />
       )}
-      
+
       {currentFlow === "password-reset" && (
-        <PasswordReset
-          onBackToLogin={() => setCurrentFlow("auth")}
-          onResetSuccess={() => setCurrentFlow("auth")}
-        />
+        <PasswordReset />
       )}
-      
+
       {currentFlow === "email-verification" && (
-        <EmailVerification
-          email="demo.user@pharmaintelligence.com"
-          mode={verificationMode}
-          onContinue={() => setCurrentFlow("selector")}
-          onResendEmail={() => {}}
-        />
+        <EmailVerification />
       )}
     </div>
   );

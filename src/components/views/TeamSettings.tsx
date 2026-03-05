@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import { PageLoadingState } from "../PageLoadingState";
 import { Card } from "../ui/card";
 import { Button } from "../ui/button";
 import { Input } from "../ui/input";
@@ -23,6 +24,7 @@ interface TeamMember {
 }
 
 export function TeamSettings() {
+  const [isLoading, setIsLoading] = useState(true);
   const [teamMembers, setTeamMembers] = useState<TeamMember[]>([
     { id: "1", name: "John Doe", email: "john.doe@pharma.com", role: "owner", department: "Executive", status: "active", joinedDate: "Jan 2024" },
     { id: "2", name: "Sarah Johnson", email: "sarah.j@pharma.com", role: "admin", department: "Strategy", status: "active", joinedDate: "Feb 2024" },
@@ -31,11 +33,19 @@ export function TeamSettings() {
     { id: "5", name: "David Park", email: "d.park@pharma.com", role: "viewer", department: "Finance", status: "active", joinedDate: "May 2024" },
     { id: "6", name: "Lisa Anderson", email: "lisa.a@pharma.com", role: "member", department: "R&D", status: "pending", joinedDate: "Oct 2025" },
   ]);
-
   const [inviteEmail, setInviteEmail] = useState("");
   const [inviteRole, setInviteRole] = useState("member");
   const [inviteDepartment, setInviteDepartment] = useState("");
   const [isInviteOpen, setIsInviteOpen] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLoading(false), 600);
+    return () => clearTimeout(timer);
+  }, []);
+
+  if (isLoading) {
+    return <PageLoadingState variant="table" />;
+  }
 
   const handleInvite = () => {
     if (!inviteEmail || !inviteDepartment) {
